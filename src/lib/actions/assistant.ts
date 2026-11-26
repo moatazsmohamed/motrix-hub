@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { decideAssistantAction, requestDashboardAssistantAction } from "@/lib/assistant/actions";
+import { decideAssistantAction, decideManyAssistantActions, requestDashboardAssistantAction } from "@/lib/assistant/actions";
 import { assistantScopes } from "@/lib/assistant/scopes";
 import { generateAssistantToken } from "@/lib/assistant/tokens";
 
@@ -61,6 +61,16 @@ export async function decidePendingAssistantAction(actionId: string, approved: b
 export async function requestAssistantApproval(input: { action: string; params?: Record<string, unknown>; reason?: string }) {
   const { user } = await getAuthenticatedUser();
   const result = await requestDashboardAssistantAction(user.id, input);
+  revalidatePath("/dashboard/settings");
+  return result;
+}
+
+export async function decidePendingAssistantActionsBulk(actionIds: string[], approved: boolean) {
+  const { user } = await getAuthenticatedUser();
+  if (!Array.isArray(actionIds) || actionIds.some((id) => typeof id !== "string")) {
+    return { requested: 0, succeeded: 0, failed: [], skipped: [] };
+  }
+  const result = await decideManyAssistantActions(user.id, actionIds, approved);
   revalidatePath("/dashboard/settings");
   return result;
 }
