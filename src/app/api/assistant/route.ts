@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isOwnerId } from "@/lib/owner";
 import { createClient } from "@/lib/supabase/server";
 import { buildAssistantContext } from "@/lib/assistant/context";
 import { BrainNotConfiguredError, getAssistantBrain } from "@/lib/assistant/brain";
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  if (!isOwnerId(user.id)) return Response.json({ ok: false, error: "forbidden" }, { status: 403 });
 
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 64_000) return Response.json({ ok: false, error: "payload_too_large" }, { status: 413 });

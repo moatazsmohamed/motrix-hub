@@ -1,3 +1,4 @@
+import { isOwnerId } from "@/lib/owner";
 import { createClient } from "@/lib/supabase/server";
 import { runMonitoring } from "@/lib/monitoring/engine";
 
@@ -11,6 +12,7 @@ export async function POST() {
   } = await supabase.auth.getUser();
 
   if (!user) return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  if (!isOwnerId(user.id)) return Response.json({ ok: false, error: "forbidden" }, { status: 403 });
 
   try {
     const summary = await runMonitoring({ source: "manual", ownerId: user.id, force: true });
