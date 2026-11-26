@@ -83,6 +83,12 @@ export default async function LoginPage({
             </p>
           ) : null}
 
+          {error === "forbidden" ? (
+            <p role="alert" className="mt-6 rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-200">
+              هذا الحساب غير مصرح له بالدخول · This account is not allowed to access this workspace.
+            </p>
+          ) : null}
+
           <form action={signInWithGitHub} className="mt-8">
             <Button type="submit" size="lg" className="w-full" disabled={!configured}>
               <GitHubIcon className="size-5" />
