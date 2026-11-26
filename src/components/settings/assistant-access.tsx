@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/field";
-import { createAssistantToken, decidePendingAssistantAction, revokeAssistantToken } from "@/lib/actions/assistant";
+import { createAssistantToken, decidePendingAssistantAction, decidePendingAssistantActionsBulk, revokeAssistantToken } from "@/lib/actions/assistant";
+import { isBulkApprovableAction } from "@/lib/assistant/bulk";
 import { assistantScopes, type AssistantScope } from "@/lib/assistant/scopes";
 import type { Database } from "@/lib/supabase/types";
 import { cn, formatDate } from "@/lib/utils";
@@ -38,6 +39,41 @@ export function AssistantAccess({ tokens, audit, pending, now }: { tokens: Assis
   const [message, setMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const ar = locale === "ar";
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkSummary, setBulkSummary] = useState<string | null>(null);
+  const bulkable = pending.filter((row) => isBulkApprovableAction(row.action));
+
+  function toggle(id: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  function groupSummary(rows: PendingRow[]) {
+    const counts = new Map<string, number>();
+    for (const row of rows) counts.set(row.action, (counts.get(row.action) ?? 0) + 1);
+    return [...counts.entries()].map(([action, count]) => `${count} × ${action}`).join("\n");
+  }
+
+  function bulkDecide(rows: PendingRow[], approved: boolean) {
+    if (rows.length === 0) return;
+    const names = rows.slice(0, 8).map((row) => row.reason ?? row.action).join("\n- ");
+    const confirmed = window.confirm(
+      `${approved ? (ar ? "الموافقة وتنفيذ" : "Approve and execute") : (ar ? "رفض" : "Reject")} ${rows.length}\n\n${groupSummary(rows)}\n\n- ${names}${rows.length > 8 ? "\n..." : ""}`,
+    );
+    if (!confirmed) return;
+    setBulkSummary(null);
+    startTransition(async () => {
+      const result = await decidePendingAssistantActionsBulk(rows.map((row) => row.id), approved);
+      const failedText = result.failed.length ? ` · ${ar ? "فشل" : "failed"}: ${result.failed.length} (${result.failed[0]?.error})` : "";
+      const skippedText = result.skipped.length ? ` · ${ar ? "تخطي" : "skipped"}: ${result.skipped.length}` : "";
+      setBulkSummary(`${ar ? "نجح" : "Succeeded"}: ${result.succeeded}/${result.requested}${failedText}${skippedText}`);
+      setSelected(new Set());
+      router.refresh();
+    });
+  }
 
   function createToken(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -149,7 +185,7 @@ export function AssistantAccess({ tokens, audit, pending, now }: { tokens: Assis
         <Card>
           <CardHeader><div><CardTitle>{ar ? "موافقات معلقة" : "Pending approvals"}</CardTitle><CardDescription>{ar ? "للمالك البشري فقط. تنتهي بعد 24 ساعة." : "Human owner only. Expires after 24 hours."}</CardDescription></div><ShieldCheck className="size-4 text-emerald-400" /></CardHeader>
           <CardContent>
-            {pending.length === 0 ? <p className="text-sm text-zinc-600">{ar ? "لا توجد إجراءات معلقة." : "No pending actions."}</p> : <div className="space-y-3">{pending.map((action) => <div key={action.id} className="rounded-xl border border-amber-400/15 bg-amber-400/[0.035] p-4"><div className="flex flex-wrap items-center gap-2"><Badge tone="amber">{action.action}</Badge><span className="text-[10px] text-zinc-600">{formatDate(action.requested_at, locale)}</span></div><p className="mt-3 text-xs leading-6 text-zinc-400">{action.reason ?? "—"}</p><pre className="mt-2 max-h-24 overflow-auto rounded-lg bg-black/30 p-2 text-[10px] text-zinc-600">{JSON.stringify(action.params, null, 2)}</pre><div className="mt-3 flex gap-2"><Button type="button" size="sm" onClick={() => decide(action.id, true)} disabled={isPending}><Check className="size-3.5" />{ar ? "موافقة وتنفيذ" : "Approve & execute"}</Button><Button type="button" size="sm" variant="ghost" onClick={() => decide(action.id, false)} disabled={isPending}>{ar ? "رفض" : "Reject"}</Button></div></div>)}</div>}
+            {pending.length === 0 ? <p className="text-sm text-zinc-600">{ar ? "لا توجد إجراءات معلقة." : "No pending actions."}</p> : <div className="space-y-3"><div className="flex flex-wrap items-center gap-2"><Button type="button" size="sm" onClick={() => bulkDecide(bulkable, true)} disabled={isPending || bulkable.length === 0}><Check className="size-3.5" />{ar ? `الموافقة على الكل (${bulkable.length})` : `Approve all (${bulkable.length})`}</Button><Button type="button" size="sm" variant="secondary" onClick={() => bulkDecide(pending.filter((row) => selected.has(row.id) && isBulkApprovableAction(row.action)), true)} disabled={isPending || selected.size === 0}>{ar ? `موافقة على المحدد (${selected.size})` : `Approve selected (${selected.size})`}</Button><Button type="button" size="sm" variant="ghost" onClick={() => bulkDecide(pending, false)} disabled={isPending}>{ar ? "رفض الكل" : "Reject all"}</Button></div>{bulkSummary ? <p className="text-xs text-emerald-300">{bulkSummary}</p> : null}<p className="text-[10px] text-zinc-600">{ar ? "الإجراءات الخطرة (حذف، بيئة، إعادة نشر، رسائل) لا تدخل في الموافقة الجماعية." : "Risky actions (delete, env, redeploy, messages) are excluded from bulk approval."}</p>{pending.map((action) => <div key={action.id} className="rounded-xl border border-amber-400/15 bg-amber-400/[0.035] p-4"><div className="flex flex-wrap items-center gap-2">{isBulkApprovableAction(action.action) ? <input type="checkbox" checked={selected.has(action.id)} onChange={() => toggle(action.id)} aria-label="select" className="size-4 accent-violet-400" /> : null}<Badge tone="amber">{action.action}</Badge><span className="text-[10px] text-zinc-600">{formatDate(action.requested_at, locale)}</span></div><p className="mt-3 text-xs leading-6 text-zinc-400">{action.reason ?? "—"}</p><pre className="mt-2 max-h-24 overflow-auto rounded-lg bg-black/30 p-2 text-[10px] text-zinc-600">{JSON.stringify(action.params, null, 2)}</pre><div className="mt-3 flex gap-2"><Button type="button" size="sm" onClick={() => decide(action.id, true)} disabled={isPending}><Check className="size-3.5" />{ar ? "موافقة وتنفيذ" : "Approve & execute"}</Button><Button type="button" size="sm" variant="ghost" onClick={() => decide(action.id, false)} disabled={isPending}>{ar ? "رفض" : "Reject"}</Button></div></div>)}</div>}
           </CardContent>
         </Card>
 

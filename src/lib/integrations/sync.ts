@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { findProjectForRepository } from "./match";
 import type { Database } from "@/lib/supabase/types";
 import {
   fetchGitHubProfile,
@@ -60,20 +61,20 @@ export async function syncGitHubForOwner(ownerId: string) {
   const admin = createAdminClient();
   const { data: existing, error: existingError } = await admin
     .from("projects")
-    .select("id, slug, github_repo_id, repository_url, production_url")
+    .select("id, name, slug, status, github_repo_id, github_full_name, repository_url, vercel_project_name, production_url")
     .eq("owner_id", ownerId);
   if (existingError) throw existingError;
 
   const rows = existing ?? [];
-  const byRepoId = new Map(rows.filter((row) => row.github_repo_id !== null).map((row) => [row.github_repo_id, row]));
-  const byUrl = new Map(rows.filter((row) => row.repository_url).map((row) => [row.repository_url, row]));
+  const claimed = new Set<string>();
   const usedSlugs = new Set(rows.map((row) => row.slug));
   const nextSlug = makeSlugFactory(usedSlugs);
   const updates: Array<{ id: string; payload: ProjectUpdate }> = [];
   const inserts: ProjectInsert[] = [];
 
   for (const repository of repositories) {
-    const current = byRepoId.get(repository.id) ?? byUrl.get(repository.html_url);
+    const current = findProjectForRepository(rows, repository, claimed);
+    if (current) claimed.add(current.id);
     const payload: ProjectUpdate = {
       name: repository.name,
       description: repository.description,
@@ -136,7 +137,7 @@ export async function syncVercelForOwner(ownerId: string) {
   const admin = createAdminClient();
   const { data: existing, error: existingError } = await admin
     .from("projects")
-    .select("id, name, slug, vercel_project_id, github_full_name, repository_url, production_url")
+    .select("id, name, slug, status, vercel_project_id, github_full_name, repository_url, production_url")
     .eq("owner_id", ownerId)
     .order("updated_at", { ascending: false });
   if (existingError) throw existingError;
@@ -144,7 +145,11 @@ export async function syncVercelForOwner(ownerId: string) {
   const rows = existing ?? [];
   const byVercelId = new Map(rows.filter((row) => row.vercel_project_id).map((row) => [row.vercel_project_id, row]));
   const byGitHub = new Map(rows.filter((row) => row.github_full_name).map((row) => [row.github_full_name, row]));
-  const byName = new Map(rows.map((row) => [row.name, row]));
+  const byName = new Map(
+    rows
+      .filter((row) => row.status !== "archived" && (!row.vercel_project_id))
+      .map((row) => [row.name, row]),
+  );
   const usedSlugs = new Set(rows.map((row) => row.slug));
   const nextSlug = makeSlugFactory(usedSlugs);
   const projectIds = new Map<string, string>();
