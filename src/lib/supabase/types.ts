@@ -621,6 +621,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      vault_entries: {
+        Row: {
+          id: string;
+          owner_id: string;
+          project_id: string | null;
+          site_name: string;
+          dashboard_url: string | null;
+          username_enc: string | null;
+          password_enc: string | null;
+          notes_enc: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          project_id?: string | null;
+          site_name: string;
+          dashboard_url?: string | null;
+          username_enc?: string | null;
+          password_enc?: string | null;
+          notes_enc?: string | null;
+        };
+        Update: {
+          project_id?: string | null;
+          site_name?: string;
+          dashboard_url?: string | null;
+          username_enc?: string | null;
+          password_enc?: string | null;
+          notes_enc?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

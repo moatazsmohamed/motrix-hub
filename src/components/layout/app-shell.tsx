@@ -15,6 +15,7 @@ import {
   FolderKanban,
   Globe2,
   HeartPulse,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -91,6 +92,7 @@ const navigation: Array<{ label: string; labelAr: string; items: NavItem[] }> = 
     label: "MANAGEMENT",
     labelAr: "الإدارة",
     items: [
+      { href: "/dashboard/vault", label: "Vault", labelAr: "الخزنة", icon: KeyRound },
       { href: "/dashboard/analytics", label: "Analytics", labelAr: "التحليلات", icon: BarChart3 },
       { href: "/dashboard/integrations", label: "Integrations", labelAr: "التكاملات", icon: PlugZap },
       { href: "/dashboard/settings", label: "Settings", labelAr: "الإعدادات", icon: Settings },
