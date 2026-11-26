@@ -12,6 +12,7 @@ import { getActionDefinition, hasScope, sanitizeActionParams } from "./scopes";
 import { writeAssistantAudit } from "./http";
 import { redactSecretText } from "./redact";
 import { getPendingDecision } from "./approval-state";
+import { isBulkApprovableAction } from "./bulk";
 
 type AssistantToken = Database["public"]["Tables"]["assistant_tokens"]["Row"];
 
@@ -44,6 +45,14 @@ function numberParam(params: Record<string, unknown>, key: string, fallback?: nu
 function boolParam(params: Record<string, unknown>, key: string, fallback: boolean) {
   const value = params[key];
   return typeof value === "boolean" ? value : fallback;
+}
+
+function errorMessage(error: unknown) {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object" && "message" in error && typeof (error as { message: unknown }).message === "string") {
+    return (error as { message: string }).message.slice(0, 300);
+  }
+  return "Action failed";
 }
 
 async function executeSafeAction(action: AssistantAction, token: AssistantToken): Promise<unknown> {
@@ -105,6 +114,7 @@ async function executeApprovedAction(action: AssistantAction, ownerId: string): 
     case "project.link_repo": {
       const githubProjectId = stringParam(params, "githubProjectId");
       const vercelProjectId = stringParam(params, "vercelProjectId");
+      if (githubProjectId === vercelProjectId) throw new Error("Both ids point to the same project");
       const [{ data: githubProject, error: githubError }, { data: vercelProject, error: vercelError }] = await Promise.all([
         admin.from("projects").select("*").eq("id", githubProjectId).eq("owner_id", ownerId).maybeSingle(),
         admin.from("projects").select("*").eq("id", vercelProjectId).eq("owner_id", ownerId).maybeSingle(),
@@ -112,33 +122,46 @@ async function executeApprovedAction(action: AssistantAction, ownerId: string): 
       if (githubError || vercelError || !githubProject || !vercelProject) throw new Error("Project pair not found");
       if (!githubProject.github_repo_id || !vercelProject.vercel_project_id) throw new Error("Projects are not linkable");
 
-      const { error: linkError } = await admin.from("projects").update({
-        vercel_project_id: vercelProject.vercel_project_id,
-        vercel_project_name: vercelProject.vercel_project_name,
-        production_url: githubProject.production_url ?? vercelProject.production_url,
-        framework: githubProject.framework ?? vercelProject.framework,
-      }).eq("id", githubProjectId);
-      if (linkError) throw linkError;
+      // The Vercel project is the canonical one: it keeps its slug, deployments and health history.
+      // The repository moves onto it and the GitHub-only copy is archived (never deleted).
+      // The repo fields are released first because github_repo_id is unique per owner.
+      const { error: releaseError } = await admin.from("projects").update({
+        github_repo_id: null,
+        github_full_name: null,
+        repository_url: null,
+        status: "archived",
+      }).eq("id", githubProjectId).eq("owner_id", ownerId);
+      if (releaseError) throw releaseError;
 
-      const moveResults = await Promise.all([
-        admin.from("deployments").update({ project_id: githubProjectId }).eq("project_id", vercelProjectId),
-        admin.from("health_checks").update({ project_id: githubProjectId }).eq("project_id", vercelProjectId),
-        admin.from("incidents").update({ project_id: githubProjectId }).eq("project_id", vercelProjectId),
-        admin.from("project_activity").update({ project_id: githubProjectId }).eq("project_id", vercelProjectId),
-        admin.from("project_environments").update({ project_id: githubProjectId }).eq("project_id", vercelProjectId),
-        admin.from("notifications").update({ project_id: githubProjectId }).eq("project_id", vercelProjectId),
-      ]);
-      for (const result of moveResults) if (result.error) throw result.error;
+      const genericDescription = !vercelProject.description || vercelProject.description.startsWith("Vercel project");
+      const { error: linkError } = await admin.from("projects").update({
+        github_repo_id: githubProject.github_repo_id,
+        github_full_name: githubProject.github_full_name,
+        repository_url: githubProject.repository_url,
+        default_branch: githubProject.default_branch ?? vercelProject.default_branch,
+        primary_language: githubProject.primary_language ?? vercelProject.primary_language,
+        topics: [...new Set([...(vercelProject.topics ?? []), ...(githubProject.topics ?? [])])].slice(0, 20),
+        description: genericDescription ? githubProject.description ?? vercelProject.description : vercelProject.description,
+        production_url: vercelProject.production_url ?? githubProject.production_url,
+      }).eq("id", vercelProjectId).eq("owner_id", ownerId);
+      if (linkError) {
+        await admin.from("projects").update({
+          github_repo_id: githubProject.github_repo_id,
+          github_full_name: githubProject.github_full_name,
+          repository_url: githubProject.repository_url,
+          status: githubProject.status,
+        }).eq("id", githubProjectId).eq("owner_id", ownerId);
+        throw linkError;
+      }
       await admin.from("project_integrations").upsert({
-        project_id: githubProjectId,
-        provider: "vercel",
-        external_id: vercelProject.vercel_project_id,
-        resource_name: vercelProject.vercel_project_name,
+        project_id: vercelProjectId,
+        provider: "github",
+        external_id: String(githubProject.github_repo_id),
+        resource_name: githubProject.github_full_name,
         status: "connected",
         last_synced_at: new Date().toISOString(),
       }, { onConflict: "project_id,provider" });
-      await admin.from("projects").update({ status: "archived" }).eq("id", vercelProjectId);
-      return { githubProjectId, vercelProjectId, linked: true };
+      return { canonicalProjectId: vercelProjectId, archivedProjectId: githubProjectId, linked: true };
     }
     case "monitoring.change_config":
     case "modify_monitoring": {
@@ -338,11 +361,38 @@ export async function decideAssistantAction(ownerId: string, actionId: string, a
     await writeAssistantAudit({ tokenId: pending.token_id, ownerId, action: pending.action, params: pending.params, result: "ok" });
     return { ok: true, status: "executed", result };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Action failed";
+    const message = errorMessage(error);
     await admin.from("assistant_pending_actions").update({ status: "failed", decided_at: new Date().toISOString(), decided_by: ownerId, result: { error: message } }).eq("id", actionId);
     await writeAssistantAudit({ tokenId: pending.token_id, ownerId, action: pending.action, params: pending.params, result: "error" });
     return { ok: false, status: "failed", error: message };
   }
+}
+
+export const isBulkApprovable = isBulkApprovableAction;
+
+export type BulkDecisionResult = {
+  requested: number;
+  succeeded: number;
+  failed: Array<{ id: string; error: string }>;
+  skipped: Array<{ id: string; reason: string }>;
+};
+
+/** Decides many pending actions one by one. A failure never stops the rest. Risky types are skipped on approve. */
+export async function decideManyAssistantActions(ownerId: string, actionIds: string[], approved: boolean): Promise<BulkDecisionResult> {
+  const ids = [...new Set(actionIds)].slice(0, 200);
+  const result: BulkDecisionResult = { requested: ids.length, succeeded: 0, failed: [], skipped: [] };
+  const admin = createAdminClient();
+  const { data: rows } = await admin.from("assistant_pending_actions").select("id, action, status").eq("owner_id", ownerId).in("id", ids);
+  const byId = new Map((rows ?? []).map((row) => [row.id, row]));
+  for (const id of ids) {
+    const row = byId.get(id);
+    if (!row) { result.skipped.push({ id, reason: "not_found" }); continue; }
+    if (approved && !isBulkApprovable(row.action)) { result.skipped.push({ id, reason: "needs_individual_approval" }); continue; }
+    const outcome = await decideAssistantAction(ownerId, id, approved);
+    if (outcome.ok) result.succeeded += 1;
+    else result.failed.push({ id, error: String((outcome as { error?: string }).error ?? "failed") });
+  }
+  return result;
 }
 
 export function isAssistantActionType(value: string): value is AssistantActionType {
