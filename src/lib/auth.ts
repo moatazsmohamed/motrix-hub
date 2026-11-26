@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
+import { isOwnerId } from "@/lib/owner";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 
@@ -19,6 +20,15 @@ export const getAuthenticatedUser = cache(async (): Promise<AuthenticatedUser> =
 
   if (!user) {
     redirect("/login");
+  }
+
+  if (!isOwnerId(user.id)) {
+    redirect("/login?error=forbidden");
+  }
+
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    redirect("/login/mfa");
   }
 
   const { data: profile, error } = await supabase
