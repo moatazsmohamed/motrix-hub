@@ -7,9 +7,9 @@ type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-b from-violet-400 via-indigo-500 to-blue-600 text-white shadow-[0_8px_30px_-12px_rgba(99,102,241,0.75)] hover:from-violet-300 hover:to-blue-500",
+    "bg-gradient-to-r from-[#6D28D9] to-[#0EA5E9] text-white shadow-[0_10px_30px_-12px_rgba(14,165,233,0.7)] hover:brightness-110",
   secondary:
-    "border border-white/10 bg-white/[0.035] text-zinc-200 hover:border-white/20 hover:bg-white/[0.07]",
+    "border border-white/10 bg-white/[0.06] text-slate-100 backdrop-blur hover:border-white/20 hover:bg-white/[0.1]",
   ghost: "text-zinc-400 hover:bg-white/[0.05] hover:text-white",
   danger: "border border-red-400/20 bg-red-400/10 text-red-200 hover:border-red-400/40 hover:bg-red-400/15",
 };
@@ -23,7 +23,7 @@ const sizes: Record<Size, string> = {
 
 export function buttonStyles(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex shrink-0 items-center justify-center font-medium transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050816] disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex shrink-0 items-center justify-center font-medium transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1020] disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     className,

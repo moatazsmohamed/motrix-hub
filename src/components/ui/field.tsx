@@ -9,7 +9,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "h-11 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 text-sm text-white outline-none transition placeholder:text-zinc-600 hover:border-white/20 focus:border-gold-400/50 focus:ring-2 focus:ring-gold-400/10 disabled:cursor-not-allowed disabled:opacity-50",
+        "h-11 w-full rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur px-3.5 text-sm text-white outline-none transition placeholder:text-zinc-600 hover:border-white/20 focus:border-gold-400/50 focus:ring-2 focus:ring-gold-400/10 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -21,7 +21,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "min-h-28 w-full resize-y rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-zinc-600 hover:border-white/20 focus:border-gold-400/50 focus:ring-2 focus:ring-gold-400/10 disabled:cursor-not-allowed disabled:opacity-50",
+        "min-h-28 w-full resize-y rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur px-3.5 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-zinc-600 hover:border-white/20 focus:border-gold-400/50 focus:ring-2 focus:ring-gold-400/10 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -33,7 +33,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        "h-11 w-full appearance-none rounded-xl border border-white/10 bg-black/40 px-3.5 text-sm text-white outline-none transition hover:border-white/20 focus:border-gold-400/50 focus:ring-2 focus:ring-gold-400/10",
+        "h-11 w-full appearance-none rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur px-3.5 text-sm text-white outline-none transition hover:border-white/20 focus:border-gold-400/50 focus:ring-2 focus:ring-gold-400/10",
         className,
       )}
       {...props}

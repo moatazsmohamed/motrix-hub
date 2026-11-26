@@ -35,11 +35,11 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
   const domain = domainOf(project.production_url);
 
   return (
-    <article className="group panel relative overflow-hidden rounded-2xl transition duration-300 hover:-translate-y-1 hover:border-violet-400/30">
-      <div className="pointer-events-none absolute -end-20 -top-24 size-56 rounded-full bg-violet-500/[0.09] opacity-50 blur-3xl transition group-hover:opacity-100" />
+    <article className="group panel relative overflow-hidden rounded-3xl transition duration-300 hover:-translate-y-1 hover:border-sky-300/30">
+      <div className="pointer-events-none absolute -end-20 -top-24 size-56 rounded-full bg-violet-500/[0.18] opacity-40 blur-3xl transition group-hover:opacity-100" />
       <div className="relative p-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex size-12 items-center justify-center overflow-hidden rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-400/15 to-blue-500/10 text-violet-200">
+          <div className="flex size-12 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-violet-400/25 to-sky-400/20 text-sky-100">
             {project.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={project.logo_url} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
@@ -57,9 +57,13 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
         </div>
 
         <Link href={`/dashboard/projects/${project.id}`} className="mt-5 block">
-          <h3 className="truncate text-base font-semibold text-white transition group-hover:text-violet-100">{project.name}</h3>
-          <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-zinc-500">{project.description ?? t("noDescription")}</p>
+          <h3 className="truncate font-[family-name:var(--font-display)] text-lg font-bold text-slate-50">{project.name}</h3>
+          <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-400">{project.description ?? t("noDescription")}</p>
         </Link>
+
+        <div className="aurora-track mt-4 h-2" aria-hidden="true">
+          <div className="aurora-bar h-full" style={{ width: project.health_status === "online" ? "100%" : project.health_status === "degraded" ? "62%" : project.health_status === "offline" ? "18%" : "36%" }} />
+        </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           {project.framework ? <Badge tone="violet">{project.framework}</Badge> : null}
@@ -68,19 +72,19 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <div className="rounded-xl border border-white/[0.06] bg-black/20 p-3">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
             <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-zinc-600"><Clock3 className="size-3" />{t("lastDeployment")}</p>
             <p className="mt-2 truncate text-xs text-zinc-300">{deployment ? deployment.state : t("noDeployment")}</p>
             <p className="mt-1 text-[10px] text-zinc-700">{deployment ? formatDate(deployment.created_at, locale, { timeStyle: undefined }) : "—"}</p>
           </div>
-          <div className="rounded-xl border border-white/[0.06] bg-black/20 p-3">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
             <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-zinc-600"><Gauge className="size-3" />{t("responseTime")}</p>
             <p className="mt-2 font-mono text-xs text-zinc-300">{project.response_time_ms === null ? "—" : `${project.response_time_ms} ms`}</p>
             <p className="mt-1 text-[10px] text-zinc-700">HTTP {project.last_http_status ?? "—"}</p>
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/[0.06] bg-black/20 px-3 py-2.5">
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
           <Globe2 className="size-3.5 shrink-0 text-zinc-600" />
           <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-400">{domain}</span>
           <div className="flex items-center gap-2">

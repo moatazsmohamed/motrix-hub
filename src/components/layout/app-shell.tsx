@@ -112,8 +112,8 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
   }
 
   const sidebar = (
-    <div className="flex h-full flex-col border-e border-white/[0.07] bg-[#070b18]/95 backdrop-blur-xl">
-      <div className={cn("flex h-20 items-center border-b border-white/[0.06]", collapsed ? "justify-center px-3" : "justify-between px-5")}>
+    <div className="glass flex h-full flex-col overflow-hidden rounded-3xl">
+      <div className={cn("flex h-20 items-center", collapsed ? "justify-center px-3" : "justify-between px-5")}>
         <Logo compact={collapsed} />
         {!collapsed ? (
           <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-2 text-zinc-500 hover:bg-white/5 hover:text-white lg:hidden" aria-label={t("close")}>
@@ -126,7 +126,7 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
         <nav className="space-y-5" aria-label={t("commandCenter")}>
           {navigation.map((section) => (
             <div key={section.label}>
-              {!collapsed ? <p className="mb-2 px-3 text-[9px] font-semibold tracking-[0.2em] text-zinc-600">{locale === "ar" ? section.labelAr : section.label}</p> : null}
+              {!collapsed ? <p className="mb-2 px-3 text-[9px] font-semibold tracking-[0.2em] text-slate-500">{locale === "ar" ? section.labelAr : section.label}</p> : null}
               <div className="space-y-1">
                 {section.items.map(({ href, label, labelAr, icon: Icon }) => {
                   const itemPath = href.split("?")[0];
@@ -138,14 +138,14 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
                       href={href}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "group relative flex h-10 items-center rounded-xl text-[13px] transition",
+                        "group relative flex h-10 items-center rounded-xl border border-transparent text-[13px] transition",
                         collapsed ? "justify-center px-3" : "gap-3 px-3",
-                        active ? "bg-violet-400/10 text-violet-100" : "text-zinc-500 hover:bg-white/[0.035] hover:text-zinc-200",
+                        active ? "border-white/15 bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-100",
                       )}
                       title={collapsed ? text : undefined}
                     >
-                      {active ? <span className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-violet-400" /> : null}
-                      <Icon className={cn("size-[17px] shrink-0", active ? "text-violet-300" : "text-zinc-600 group-hover:text-zinc-300")} aria-hidden="true" />
+                      {active ? <span className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-gradient-to-b from-violet-300 to-sky-300" /> : null}
+                      <Icon className={cn("size-[17px] shrink-0", active ? "text-sky-300" : "text-slate-500 group-hover:text-slate-300")} aria-hidden="true" />
                       {!collapsed ? <span className="truncate">{text}</span> : null}
                     </Link>
                   );
@@ -169,9 +169,9 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
 
       <div className="mt-auto p-3">
         {!collapsed ? (
-          <div className="mb-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-            <div className="flex items-center gap-2 text-[11px] text-zinc-500"><GitHubIcon className="size-3.5" /><span>GitHub</span><span className={cn("ms-auto", githubConnected ? "text-emerald-400" : "text-zinc-700")}>{githubConnected ? t("connected") : t("notConnected")}</span></div>
-            <div className="mt-2 flex items-center gap-2 text-[11px] text-zinc-500"><Triangle className="size-3.5" /><span>Vercel</span><span className={cn("ms-auto", vercelConnected ? "text-emerald-400" : "text-zinc-700")}>{vercelConnected ? t("connected") : t("notConnected")}</span></div>
+          <div className="mb-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+            <div className="flex items-center gap-2 text-[11px] text-zinc-500"><GitHubIcon className="size-3.5" /><span>GitHub</span><span className={cn("ms-auto", githubConnected ? "text-[#6EE7B7]" : "text-zinc-700")}>{githubConnected ? t("connected") : t("notConnected")}</span></div>
+            <div className="mt-2 flex items-center gap-2 text-[11px] text-zinc-500"><Triangle className="size-3.5" /><span>Vercel</span><span className={cn("ms-auto", vercelConnected ? "text-[#6EE7B7]" : "text-zinc-700")}>{vercelConnected ? t("connected") : t("notConnected")}</span></div>
           </div>
         ) : null}
 
@@ -182,7 +182,7 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
 
         <div className="relative">
           <button type="button" onClick={() => setUserMenuOpen((value) => !value)} className={cn("flex w-full items-center rounded-xl border border-transparent p-2 text-start transition hover:border-white/[0.06] hover:bg-white/[0.03]", collapsed ? "justify-center" : "gap-3")} aria-expanded={userMenuOpen} aria-label={t("userMenu")}>
-            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-violet-400/20 bg-violet-400/10 text-xs font-semibold text-violet-200">
+            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-violet-400/30 to-sky-400/25 text-xs font-semibold text-slate-50">
               {user.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={user.avatarUrl} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
@@ -193,7 +193,7 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
             ) : null}
           </button>
           {userMenuOpen ? (
-            <div className={cn("absolute bottom-full mb-2 w-56 rounded-xl border border-white/10 bg-[#090e1d] p-1.5 shadow-2xl", collapsed ? "start-full ms-2" : "start-0")}>
+            <div className={cn("absolute bottom-full mb-2 w-56 glass rounded-2xl p-1.5 shadow-2xl", collapsed ? "start-full ms-2" : "start-0")}>
               <Link href="/dashboard/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-white/5 hover:text-white"><Settings className="size-3.5" />{t("settings")}</Link>
               <form action={signOut}><button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-white/5 hover:text-red-200"><LogOut className="size-3.5" />{t("signOut")}</button></form>
             </div>
@@ -205,22 +205,22 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
 
   return (
     <div className="min-h-screen">
-      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden transition-[width] duration-300 lg:block", collapsed ? "w-20" : "w-72")}>{sidebar}</aside>
+      <aside className={cn("fixed inset-y-4 start-4 z-40 hidden transition-[width] duration-300 lg:block", collapsed ? "w-[4.5rem]" : "w-64")}>{sidebar}</aside>
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden"><button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-label={t("close")} /><aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">{sidebar}</aside></div>
+        <div className="fixed inset-0 z-50 lg:hidden"><button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-label={t("close")} /><aside className="absolute inset-y-3 start-3 w-72 max-w-[85vw]">{sidebar}</aside></div>
       ) : null}
-      <div className={cn("min-h-screen transition-[margin] duration-300", collapsed ? "lg:ms-20" : "lg:ms-72")}>
-        <header className="sticky top-0 z-30 flex h-20 items-center gap-3 border-b border-white/[0.06] bg-[#050816]/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div className={cn("min-h-screen transition-[margin] duration-300", collapsed ? "lg:ms-24" : "lg:ms-72")}>
+        <header className="sticky top-0 z-30 flex h-20 items-center gap-3 px-4 sm:px-6 lg:px-8">
           <button type="button" onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white lg:hidden" aria-label={t("menu")}><Menu className="size-5" /></button>
           <form action="/dashboard/projects" onSubmit={submitSearch} className="relative hidden max-w-md flex-1 sm:block">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
-            <input name="q" type="search" placeholder={t("searchProjects")} className="h-10 w-full rounded-xl border border-white/[0.07] bg-white/[0.025] ps-10 pe-16 text-xs text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-400/30 focus:bg-white/[0.035]" />
+            <input name="q" type="search" placeholder={t("searchProjects")} className="h-10 w-full rounded-full border border-white/10 bg-white/[0.06] ps-10 pe-16 text-xs text-white outline-none backdrop-blur transition placeholder:text-slate-500 focus:border-sky-300/40 focus:bg-white/[0.09]" />
             <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[9px] text-zinc-600">⌘ K</span>
           </form>
           <div className="ms-auto flex items-center gap-2">
             <LanguageToggle compact />
-            <Link href="/dashboard/notifications" className="relative flex size-9 items-center justify-center rounded-lg border border-white/10 text-zinc-400 transition hover:border-violet-400/30 hover:text-violet-200" aria-label={t("notificationCount", { count: unreadCount })}><Bell className="size-4" />{unreadCount > 0 ? <span className="absolute -end-1 -top-1 size-2 rounded-full bg-violet-400 ring-2 ring-black" /> : null}</Link>
-            <Link href="/dashboard" className="hidden size-9 items-center justify-center rounded-lg border border-white/10 text-zinc-500 transition hover:border-violet-400/30 hover:text-violet-200 md:flex" aria-label={t("commandCenter")}><Command className="size-4" /></Link>
+            <Link href="/dashboard/notifications" className="relative flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-slate-300 backdrop-blur transition hover:border-sky-300/40 hover:text-sky-200" aria-label={t("notificationCount", { count: unreadCount })}><Bell className="size-4" />{unreadCount > 0 ? <span className="absolute -end-1 -top-1 size-2 rounded-full bg-violet-400 ring-2 ring-[#0B1020]" /> : null}</Link>
+            <Link href="/dashboard" className="hidden size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-slate-400 backdrop-blur transition hover:border-sky-300/40 hover:text-sky-200 md:flex" aria-label={t("commandCenter")}><Command className="size-4" /></Link>
           </div>
         </header>
         <main id="main-content" className="mx-auto w-full max-w-[1800px] p-4 sm:p-6 lg:p-8">{children}</main>
