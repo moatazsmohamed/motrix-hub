@@ -109,7 +109,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
     supabase.from("deployments").select("id", { count: "exact", head: true }).in("project_id", scope).eq("state", "error"),
     supabase.from("health_checks").select("id", { count: "exact", head: true }).in("project_id", scope),
     supabase.from("health_checks").select("id", { count: "exact", head: true }).in("project_id", scope).eq("status", "online"),
-    supabase.from("health_checks").select("id", { count: "exact", head: true }).in("project_id", scope).eq("status", "degraded"),
+    supabase.from("projects").select("id", { count: "exact", head: true }).eq("owner_id", userId).eq("health_status", "degraded").neq("status", "archived"),
   ]);
 
   for (const result of [total, active, production, development, offline, live, github, deployments, failedDeployments, healthChecks, onlineChecks, degradedChecks]) {
