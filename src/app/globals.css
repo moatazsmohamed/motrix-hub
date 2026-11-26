@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
+/* Glass Aurora */
 :root {
-  --background: #050816;
-  --surface: #090e1d;
-  --surface-raised: #0d1428;
-  --foreground: #eef2ff;
-  --muted: #8b96b1;
-  --gold: #d4af37;
-  --gold-light: #f1d77a;
-  --line: rgba(148, 163, 184, 0.12);
+  --background: #0b1020;
+  --surface: #11172b;
+  --surface-raised: #161d35;
+  --foreground: #f1f5f9;
+  --muted: #94a3b8;
+  --aurora-violet: #6d28d9;
+  --aurora-sky: #0ea5e9;
+  --success: #6ee7b7;
+  --warning: #fcd34d;
+  --line: rgba(255, 255, 255, 0.1);
 }
 
 @theme inline {
@@ -17,22 +20,26 @@
   --color-surface-raised: var(--surface-raised);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
-  --color-gold-50: #fbf7e7;
-  --color-gold-100: #f7edc4;
-  --color-gold-200: #f1db8d;
-  --color-gold-300: #e8ca68;
-  --color-gold-400: #d4af37;
-  --color-gold-500: #b89122;
-  --color-gold-600: #947316;
-  --color-gold-700: #745914;
-  --color-gold-800: #594312;
-  --color-gold-900: #3d2e0c;
-  --font-sans: var(--font-geist-sans), "Noto Sans Arabic", Tahoma, Arial, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* The old "gold" accent now maps to the aurora sky blue. */
+  --color-gold-50: #f0f9ff;
+  --color-gold-100: #e0f2fe;
+  --color-gold-200: #bae6fd;
+  --color-gold-300: #7dd3fc;
+  --color-gold-400: #38bdf8;
+  --color-gold-500: #0ea5e9;
+  --color-gold-600: #0284c7;
+  --color-gold-700: #0369a1;
+  --color-gold-800: #075985;
+  --color-gold-900: #0c4a6e;
+  --font-sans: var(--font-inter), var(--font-plex-arabic), "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-plex-arabic), "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-* {
-  border-color: var(--line);
+@layer base {
+  * {
+    border-color: var(--line);
+  }
 }
 
 html {
@@ -43,17 +50,31 @@ html {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 82% -10%, rgba(124, 58, 237, 0.16), transparent 34rem),
-    radial-gradient(circle at 8% 20%, rgba(37, 99, 235, 0.12), transparent 30rem),
-    radial-gradient(circle at 60% 110%, rgba(14, 165, 233, 0.07), transparent 36rem),
+    radial-gradient(60rem 44rem at 6% 4%, rgba(109, 40, 217, 0.55), transparent 62%),
+    radial-gradient(56rem 42rem at 100% 100%, rgba(14, 165, 233, 0.5), transparent 60%),
     var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
 }
 
+/* Arabic: IBM Plex Sans Arabic leads, Latin falls through to it as well. */
+html[dir="rtl"] body,
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3 {
+  font-family: var(--font-plex-arabic), "IBM Plex Sans Arabic", var(--font-inter), Tahoma, Arial, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
 ::selection {
-  background: rgba(139, 92, 246, 0.32);
+  background: rgba(109, 40, 217, 0.45);
   color: #fff;
 }
 
@@ -63,17 +84,18 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #050816;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  border: 3px solid #050816;
+  border: 3px solid transparent;
+  background-clip: padding-box;
   border-radius: 999px;
-  background: #293354;
+  background: rgba(255, 255, 255, 0.16);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b4770;
+  background: rgba(255, 255, 255, 0.26);
 }
 
 :focus-visible {
@@ -91,22 +113,34 @@ body {
 
 .gold-text,
 .neon-text {
-  background: linear-gradient(115deg, #e0e7ff 0%, #a78bfa 42%, #67e8f9 100%);
+  background: linear-gradient(115deg, #f1f5f9 0%, #c4b5fd 45%, #7dd3fc 100%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 
-.glass {
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(9, 14, 29, 0.78);
-  backdrop-filter: blur(18px);
+.glass,
+.panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px -32px rgba(2, 6, 23, 0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
 }
 
-.panel {
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(7, 11, 26, 0.88));
-  box-shadow: 0 24px 80px -48px rgba(0, 0, 0, 0.95);
+.aurora-bar {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a78bfa, #38bdf8);
+  box-shadow: 0 0 18px -4px rgba(56, 189, 248, 0.6);
+}
+
+.aurora-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .status-pulse {

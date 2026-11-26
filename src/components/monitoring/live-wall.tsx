@@ -273,7 +273,7 @@ function MonitorPanel({
 
 function ExpandedPanel({ project, locale, onClose }: { project: LiveWallProject; locale: "en" | "ar"; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-[80] bg-[#030611]/95 p-3 backdrop-blur-xl sm:p-6">
+    <div className="fixed inset-0 z-[80] bg-[#0B1020]/95 p-3 backdrop-blur-xl sm:p-6">
       <div className="mb-3 flex items-center gap-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-white">{project.name}</p><p className="mt-1 truncate font-mono text-[10px] text-zinc-600">{project.production_url}</p></div><Badge tone={healthStatusTone(project.health_status)}>{project.health_status}</Badge><a href={project.production_url ?? "#"} target="_blank" rel="noopener noreferrer" className={buttonStyles("secondary", "sm")}><ExternalLink className="size-3.5" />{locale === "ar" ? "فتح الموقع" : "Open website"}</a><Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label={locale === "ar" ? "إغلاق" : "Close"}><X className="size-5" /></Button></div>
       <div className="h-[calc(100vh-110px)] overflow-hidden rounded-2xl border border-white/10 bg-white">{project.production_url ? <iframe src={project.production_url} title={project.name} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" className="size-full border-0" /> : <div className="flex size-full items-center justify-center bg-[#050816] text-sm text-zinc-500">No production URL</div>}</div>
     </div>

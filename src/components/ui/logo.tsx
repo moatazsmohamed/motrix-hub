@@ -3,16 +3,15 @@ import { cn } from "@/lib/utils";
 
 export function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
-    <Link href="/" className={cn("group inline-flex items-center gap-3", className)} aria-label="MOTRIX HUB">
-      <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-xl border border-violet-300/30 bg-gradient-to-br from-violet-300 via-indigo-500 to-cyan-500 text-white shadow-[0_0_28px_-8px_rgba(99,102,241,0.8)]">
-        <span className="text-lg font-black tracking-[-0.15em]">M</span>
-        <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+    <Link href="/" className={cn("group inline-flex items-center gap-2.5", className)} aria-label="MOTRIX HUB">
+      <span
+        aria-hidden="true"
+        className="bg-gradient-to-br from-violet-300 to-sky-300 bg-clip-text text-2xl leading-none text-transparent drop-shadow-[0_0_14px_rgba(125,211,252,0.45)] transition group-hover:scale-110"
+      >
+        ◆
       </span>
       {compact ? null : (
-        <span className="leading-none">
-          <span className="block text-sm font-bold tracking-[0.16em] text-white">MOTRIX</span>
-          <span className="mt-1 block text-[10px] font-medium tracking-[0.32em] text-cyan-300">HUB</span>
-        </span>
+        <span className="font-[family-name:var(--font-display)] text-lg font-bold leading-none tracking-tight text-white">MOTRIX HUB</span>
       )}
     </Link>
   );
