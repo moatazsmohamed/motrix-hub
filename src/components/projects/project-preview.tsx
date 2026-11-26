@@ -90,7 +90,7 @@ export function ProjectPreview({
           </div>
         </div>
       </div>
-      <p className={cn("rounded-xl border px-4 py-3 text-xs leading-6", error ? "border-red-400/20 bg-red-400/[0.05] text-red-200" : "border-white/[0.06] bg-white/[0.02] text-zinc-600")}>{error ? t("previewError") : t("previewNotice")}</p>
+      <p className={cn("rounded-xl border px-4 py-3 text-xs leading-6", error ? "border-red-400/20 bg-red-400/[0.05] text-red-200" : "border-white/[0.06] bg-white/[0.02] text-zinc-600")}>{error ? t("previewError") : t("previewNotice")}{" "}<a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet-300 underline underline-offset-2">Blank or blocked? Some sites refuse to be embedded. Open in a new tab / لو الصفحة فاضية افتحها في تاب جديد</a></p>
     </div>
   );
 }
