@@ -621,6 +621,32 @@ export interface Database {
         };
         Relationships: [];
       };
+      account_inventory: {
+        Row: {
+          vault_entry_id: string;
+          owner_id: string;
+          two_factor: "unknown" | "none" | "app" | "sms" | "email" | "passkey" | "hardware";
+          last_rotated: string | null;
+          risk: "unknown" | "low" | "medium" | "high";
+          note: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          vault_entry_id: string;
+          owner_id: string;
+          two_factor?: "unknown" | "none" | "app" | "sms" | "email" | "passkey" | "hardware";
+          last_rotated?: string | null;
+          risk?: "unknown" | "low" | "medium" | "high";
+          note?: string | null;
+        };
+        Update: {
+          two_factor?: "unknown" | "none" | "app" | "sms" | "email" | "passkey" | "hardware";
+          last_rotated?: string | null;
+          risk?: "unknown" | "low" | "medium" | "high";
+          note?: string | null;
+        };
+        Relationships: [];
+      };
       vault_entries: {
         Row: {
           id: string;
