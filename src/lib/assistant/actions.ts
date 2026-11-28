@@ -90,7 +90,7 @@ async function executeSafeAction(action: AssistantAction, token: AssistantToken)
     }
     case "integration.request_sync": {
       const provider = stringParam(params, "provider");
-      // The second account (env-token based) is synced right after the first. A failure there never fails the first sync.
+      // The second account (env-token based) is synced right after the first. A failure there never fails the first sync (retry preview).
       const configured = secondaryConfigured();
       if (provider === "github") {
         const synced = await syncGitHubForOwner(token.owner_id);
