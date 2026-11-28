@@ -37,7 +37,7 @@ export default async function VaultPage() {
   const [entriesResult, projectsResult] = await Promise.all([
     supabase
       .from("vault_entries")
-      .select("id, site_name, dashboard_url, username_enc, password_enc, project_id, updated_at")
+      .select("id, site_name, site_url, has_dashboard, dashboard_url, username_enc, password_enc, project_id, updated_at")
       .eq("owner_id", user.id)
       .order("site_name", { ascending: true }),
     supabase.from("projects").select("id, name").eq("owner_id", user.id).neq("status", "archived").order("name", { ascending: true }),
@@ -50,9 +50,11 @@ export default async function VaultPage() {
   const entries: VaultListEntry[] = (entriesResult.data ?? []).map((row) => ({
     id: row.id,
     siteName: row.site_name,
-    dashboardUrl: row.dashboard_url,
-    username: decryptOptional(row.username_enc, user.id, "username"),
-    hasPassword: Boolean(row.password_enc),
+    siteUrl: row.site_url,
+    hasDashboard: row.has_dashboard,
+    dashboardUrl: row.has_dashboard ? row.dashboard_url : null,
+    username: row.has_dashboard ? decryptOptional(row.username_enc, user.id, "username") : "",
+    hasPassword: row.has_dashboard && Boolean(row.password_enc),
     projectId: row.project_id,
     projectName: row.project_id ? (projectNames.get(row.project_id) ?? null) : null,
     updatedAt: row.updated_at,
