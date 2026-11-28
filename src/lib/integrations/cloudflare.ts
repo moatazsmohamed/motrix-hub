@@ -68,8 +68,8 @@ export async function fetchCloudflareAccount() {
 
 export async function fetchCloudflarePagesProjects(accountId: string) {
   const projects: CloudflarePagesProject[] = [];
-  for (let page = 1; page <= 5; page += 1) {
-    const body = await cfRequest<CloudflarePagesProject[]>(`/accounts/${accountId}/pages/projects`, { per_page: 50, page });
+  for (let page = 1; page <= 20; page += 1) {
+    const body = await cfRequest<CloudflarePagesProject[]>(`/accounts/${accountId}/pages/projects`, { per_page: 10, page });
     projects.push(...body.result);
     if (page >= (body.result_info?.total_pages ?? 1)) break;
   }
