@@ -30,6 +30,7 @@ import {
   Settings,
   Siren,
   Triangle,
+  Cloud,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -46,6 +47,7 @@ type AppShellProps = {
   unreadCount: number;
   githubConnected: boolean;
   vercelConnected: boolean;
+  cloudflareConnected?: boolean;
 };
 
 type NavItem = {
@@ -102,7 +104,7 @@ const navigation: Array<{ label: string; labelAr: string; items: NavItem[] }> = 
   },
 ];
 
-export function AppShell({ children, user, unreadCount, githubConnected, vercelConnected }: AppShellProps) {
+export function AppShell({ children, user, unreadCount, githubConnected, vercelConnected, cloudflareConnected = false }: AppShellProps) {
   const { locale, t } = useI18n();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -176,6 +178,7 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
           <div className="mb-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
             <div className="flex items-center gap-2 text-[11px] text-zinc-500"><GitHubIcon className="size-3.5" /><span>GitHub</span><span className={cn("ms-auto", githubConnected ? "text-[#6EE7B7]" : "text-zinc-700")}>{githubConnected ? t("connected") : t("notConnected")}</span></div>
             <div className="mt-2 flex items-center gap-2 text-[11px] text-zinc-500"><Triangle className="size-3.5" /><span>Vercel</span><span className={cn("ms-auto", vercelConnected ? "text-[#6EE7B7]" : "text-zinc-700")}>{vercelConnected ? t("connected") : t("notConnected")}</span></div>
+            <div className="mt-2 flex items-center gap-2 text-[11px] text-zinc-500"><Cloud className="size-3.5" /><span>Cloudflare</span><span className={cn("ms-auto", cloudflareConnected ? "text-[#6EE7B7]" : "text-zinc-700")}>{cloudflareConnected ? t("connected") : t("notConnected")}</span></div>
           </div>
         ) : null}
 

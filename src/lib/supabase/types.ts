@@ -144,7 +144,7 @@ export interface Database {
         Row: {
           id: string;
           project_id: string;
-          provider: "vercel" | "github" | "manual";
+          provider: "vercel" | "github" | "manual" | "cloudflare";
           external_id: string | null;
           url: string | null;
           state: "queued" | "building" | "ready" | "error" | "canceled";
@@ -160,7 +160,7 @@ export interface Database {
         Insert: {
           id?: string;
           project_id: string;
-          provider?: "vercel" | "github" | "manual";
+          provider?: "vercel" | "github" | "manual" | "cloudflare";
           external_id?: string | null;
           url?: string | null;
           state: "queued" | "building" | "ready" | "error" | "canceled";
@@ -301,7 +301,7 @@ export interface Database {
         Row: {
           id: string;
           owner_id: string;
-          provider: "github" | "vercel";
+          provider: "github" | "vercel" | "cloudflare";
           account_id: string | null;
           account_login: string | null;
           scopes: string[];
@@ -314,7 +314,7 @@ export interface Database {
         Insert: {
           id?: string;
           owner_id: string;
-          provider: "github" | "vercel";
+          provider: "github" | "vercel" | "cloudflare";
           account_id?: string | null;
           account_login?: string | null;
           scopes?: string[];
@@ -461,7 +461,7 @@ export interface Database {
         Row: {
           id: string;
           project_id: string;
-          provider: "github" | "vercel";
+          provider: "github" | "vercel" | "cloudflare";
           external_id: string;
           resource_name: string | null;
           status: "connected" | "disconnected" | "error";
@@ -473,7 +473,7 @@ export interface Database {
         Insert: {
           id?: string;
           project_id: string;
-          provider: "github" | "vercel";
+          provider: "github" | "vercel" | "cloudflare";
           external_id: string;
           resource_name?: string | null;
           status?: "connected" | "disconnected" | "error";
@@ -696,7 +696,7 @@ export interface Database {
       project_status: ProjectStatus;
       health_status: HealthStatus;
       project_role: "owner" | "admin" | "member";
-      integration_provider: "github" | "vercel";
+      integration_provider: "github" | "vercel" | "cloudflare";
       integration_status: "connected" | "disconnected" | "error";
       notification_type: NotificationType;
       notification_severity: NotificationSeverity;
