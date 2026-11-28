@@ -8,6 +8,10 @@ import { getIntegrations } from "@/lib/data/workspace";
 import { getLocale, getTranslator } from "@/lib/i18n/server";
 import { IntegrationActions } from "@/components/integrations/integration-actions";
 import { formatDate } from "@/lib/utils";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { secondaryConfigured } from "@/lib/integrations/secondary";
+import { SecondaryAccountCard } from "@/components/integrations/secondary-account-card";
 
 export const metadata = { title: "Integrations" };
 
@@ -23,6 +27,14 @@ export default async function IntegrationsPage({
     searchParams,
   ]);
   const integrations = await getIntegrations(user.id);
+  const { data: extraRows } = await (createAdminClient() as unknown as SupabaseClient)
+    .from("integration_accounts")
+    .select("provider, account_login, last_synced_at")
+    .eq("owner_id", user.id)
+    .eq("slot", "secondary");
+  const extra = secondaryConfigured();
+  const extraBy = (provider: string) =>
+    (extraRows as Array<{ provider: string; account_login: string | null; last_synced_at: string | null }> | null)?.find((row) => row.provider === provider);
   const github = integrations.find((item) => item.provider === "github");
   const vercel = integrations.find((item) => item.provider === "vercel");
   const githubConfigured = Boolean(process.env.GITHUB_CONNECTOR_UID);
@@ -108,6 +120,29 @@ export default async function IntegrationsPage({
           );
         })}
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Second accounts</CardTitle>
+          <CardDescription>Extra Vercel and GitHub accounts, synced into the same project list.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 lg:grid-cols-2">
+          <SecondaryAccountCard
+            provider="vercel"
+            label="Vercel (account 2)"
+            login={extraBy("vercel")?.account_login ?? null}
+            lastSynced={extraBy("vercel")?.last_synced_at ? formatDate(extraBy("vercel")?.last_synced_at ?? null, locale) : null}
+            configured={extra.vercel}
+          />
+          <SecondaryAccountCard
+            provider="github"
+            label="GitHub (account 2)"
+            login={extraBy("github")?.account_login ?? null}
+            lastSynced={extraBy("github")?.last_synced_at ? formatDate(extraBy("github")?.last_synced_at ?? null, locale) : null}
+            configured={extra.github}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center">
