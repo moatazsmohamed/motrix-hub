@@ -8,6 +8,7 @@ import type { Database, Json } from "@/lib/supabase/types";
 import { runMonitoring } from "@/lib/monitoring/engine";
 import { syncGitHubForOwner, syncVercelForOwner } from "@/lib/integrations/sync";
 import { redeployVercelDeployment } from "@/lib/integrations/vercel";
+import { syncCloudflareForOwner } from "@/lib/integrations/cloudflare";
 import { secondaryConfigured, syncSecondaryGitHub, syncSecondaryVercel } from "@/lib/integrations/secondary";
 import { getActionDefinition, hasScope, sanitizeActionParams } from "./scopes";
 import { writeAssistantAudit } from "./http";
@@ -108,6 +109,7 @@ async function executeSafeAction(action: AssistantAction, token: AssistantToken)
         }
         return { provider, synced, secondary };
       }
+      if (provider === "cloudflare") return { provider, synced: await syncCloudflareForOwner(token.owner_id) };
       throw new Error("Unsupported provider");
     }
     default:
