@@ -8,6 +8,7 @@ import type { Database, Json } from "@/lib/supabase/types";
 import { runMonitoring } from "@/lib/monitoring/engine";
 import { syncGitHubForOwner, syncVercelForOwner } from "@/lib/integrations/sync";
 import { redeployVercelDeployment } from "@/lib/integrations/vercel";
+import { secondaryConfigured, syncSecondaryGitHub, syncSecondaryVercel } from "@/lib/integrations/secondary";
 import { getActionDefinition, hasScope, sanitizeActionParams } from "./scopes";
 import { writeAssistantAudit } from "./http";
 import { redactSecretText } from "./redact";
@@ -89,8 +90,24 @@ async function executeSafeAction(action: AssistantAction, token: AssistantToken)
     }
     case "integration.request_sync": {
       const provider = stringParam(params, "provider");
-      if (provider === "github") return { provider, synced: await syncGitHubForOwner(token.owner_id) };
-      if (provider === "vercel") return { provider, synced: await syncVercelForOwner(token.owner_id) };
+      // The second account (env-token based) is synced right after the first. A failure there never fails the first sync.
+      const configured = secondaryConfigured();
+      if (provider === "github") {
+        const synced = await syncGitHubForOwner(token.owner_id);
+        let secondary: number | { error: string } | null = null;
+        if (configured.github) {
+          try { secondary = await syncSecondaryGitHub(token.owner_id); } catch { secondary = { error: "sync_failed" }; }
+        }
+        return { provider, synced, secondary };
+      }
+      if (provider === "vercel") {
+        const synced = await syncVercelForOwner(token.owner_id);
+        let secondary: number | { error: string } | null = null;
+        if (configured.vercel) {
+          try { secondary = await syncSecondaryVercel(token.owner_id); } catch { secondary = { error: "sync_failed" }; }
+        }
+        return { provider, synced, secondary };
+      }
       throw new Error("Unsupported provider");
     }
     default:
