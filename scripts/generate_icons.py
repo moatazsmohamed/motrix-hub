@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Moataz Mohamed (@moatazsmohamed). All rights reserved.
+# Unauthorized copying, redistribution or reuse is prohibited. See LICENSE.
+# Authorship marker: mm-0270ce6f8bdf8f9c
 """Generate MOTRIX HUB icons (Glass Aurora: violet/sky on #0B1020).
 
 Draws at 4x supersample and downscales with LANCZOS.

@@ -1,3 +1,8 @@
+/**
+ * Copyright (c) 2026 Moataz Mohamed (@moatazsmohamed). All rights reserved.
+ * Unauthorized copying, redistribution or reuse is prohibited. See LICENSE.
+ * Authorship marker: mm-1eb21fc00897a3e5
+ */
 import { NextResponse, type NextRequest } from "next/server";
 import { isOwnerId } from "@/lib/owner";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
