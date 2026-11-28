@@ -11,14 +11,18 @@ export type VaultActionState = { status: "idle" | "success" | "error" };
 
 export type VaultSecrets = { username: string; password: string; notes: string };
 
+const urlField = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine((value) => value === "" || /^https?:\/\//i.test(value), "invalid url");
+
 const entrySchema = z.object({
   id: z.string().uuid().optional(),
   siteName: z.string().trim().min(1).max(160),
-  dashboardUrl: z
-    .string()
-    .trim()
-    .max(2000)
-    .refine((value) => value === "" || /^https?:\/\//i.test(value), "invalid url"),
+  siteUrl: urlField,
+  hasDashboard: z.boolean(),
+  dashboardUrl: urlField,
   username: z.string().max(500),
   password: z.string().max(2000),
   notes: z.string().max(5000),
@@ -39,6 +43,8 @@ export async function saveVaultEntry(_previous: VaultActionState, formData: Form
   const parsed = entrySchema.safeParse({
     id: text(formData, "id") || undefined,
     siteName: text(formData, "siteName"),
+    siteUrl: text(formData, "siteUrl"),
+    hasDashboard: text(formData, "hasDashboard") === "true",
     dashboardUrl: text(formData, "dashboardUrl"),
     username: text(formData, "username"),
     password: text(formData, "password"),
@@ -49,19 +55,24 @@ export async function saveVaultEntry(_previous: VaultActionState, formData: Form
 
   const data = parsed.data;
   const supabase = await createClient();
+  const hasDashboard = data.hasDashboard;
 
+  // A site without a dashboard keeps no dashboard link. Its stored username and
+  // password are left untouched, so switching a dashboard back on restores them.
   const values = {
     site_name: data.siteName,
-    dashboard_url: data.dashboardUrl || null,
+    site_url: data.siteUrl || null,
+    has_dashboard: hasDashboard,
+    dashboard_url: hasDashboard ? data.dashboardUrl || null : null,
     project_id: data.projectId,
-    username_enc: data.username ? encryptField(data.username, user.id, "username") : null,
     notes_enc: data.notes ? encryptField(data.notes, user.id, "notes") : null,
   };
 
   try {
     if (data.id) {
       const update: Database["public"]["Tables"]["vault_entries"]["Update"] = { ...values };
-      if (data.password) update.password_enc = encryptField(data.password, user.id, "password");
+      if (hasDashboard) update.username_enc = data.username ? encryptField(data.username, user.id, "username") : null;
+      if (hasDashboard && data.password) update.password_enc = encryptField(data.password, user.id, "password");
       const { data: updated, error } = await supabase
         .from("vault_entries")
         .update(update)
@@ -73,7 +84,8 @@ export async function saveVaultEntry(_previous: VaultActionState, formData: Form
       const { error } = await supabase.from("vault_entries").insert({
         owner_id: user.id,
         ...values,
-        password_enc: data.password ? encryptField(data.password, user.id, "password") : null,
+        username_enc: hasDashboard && data.username ? encryptField(data.username, user.id, "username") : null,
+        password_enc: hasDashboard && data.password ? encryptField(data.password, user.id, "password") : null,
       });
       if (error) return { status: "error" };
     }

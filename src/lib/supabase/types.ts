@@ -653,6 +653,8 @@ export interface Database {
           owner_id: string;
           project_id: string | null;
           site_name: string;
+          site_url: string | null;
+          has_dashboard: boolean;
           dashboard_url: string | null;
           username_enc: string | null;
           password_enc: string | null;
@@ -665,6 +667,8 @@ export interface Database {
           owner_id: string;
           project_id?: string | null;
           site_name: string;
+          site_url?: string | null;
+          has_dashboard?: boolean;
           dashboard_url?: string | null;
           username_enc?: string | null;
           password_enc?: string | null;
@@ -673,6 +677,8 @@ export interface Database {
         Update: {
           project_id?: string | null;
           site_name?: string;
+          site_url?: string | null;
+          has_dashboard?: boolean;
           dashboard_url?: string | null;
           username_enc?: string | null;
           password_enc?: string | null;
