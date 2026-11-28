@@ -25,6 +25,22 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://motrix-hub.vercel.app"),
+  openGraph: {
+    type: "website",
+    siteName: "MOTRIX HUB",
+    title: "موتريكس هاب | MOTRIX HUB",
+    description: "مركز قيادة واحد لمستودعات GitHub ونشرات Vercel والمواقع والبيئات والمراقبة.",
+    locale: "ar_EG",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "موتريكس هاب - عالمك الرقمي كله في مكان واحد" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "موتريكس هاب | MOTRIX HUB",
+    description: "مركز قيادة واحد لمستودعات GitHub ونشرات Vercel والمواقع والبيئات والمراقبة.",
+    images: ["/og-image.png"],
+  },
+
   title: {
     default: "MOTRIX HUB — Your Entire Digital World",
     template: "%s · MOTRIX HUB",
