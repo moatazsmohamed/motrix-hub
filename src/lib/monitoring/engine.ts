@@ -8,6 +8,10 @@ type NotificationInsert = Database["public"]["Tables"]["notifications"]["Insert"
 type ActivityInsert = Database["public"]["Tables"]["project_activity"]["Insert"];
 import { assertPublicHttpUrl } from "./url";
 
+// Scheduled runs never check a site more often than this (seconds), whatever its saved interval.
+// Cuts Vercel CPU. Manual refresh (force) ignores it. Override with MONITORING_MIN_INTERVAL_SECONDS.
+const MIN_SCHEDULED_INTERVAL_SECONDS = Math.max(300, Number(process.env.MONITORING_MIN_INTERVAL_SECONDS) || 1800);
+
 type MonitorTarget = {
   id: string;
   owner_id: string;
@@ -168,7 +172,8 @@ export async function runMonitoring({
     .filter((target) => {
       if (force) return true;
       if (!target.last_checked_at) return true;
-      return now - new Date(target.last_checked_at).getTime() >= target.settings.monitoring_interval_seconds * 1000;
+      const intervalSeconds = Math.max(target.settings.monitoring_interval_seconds, MIN_SCHEDULED_INTERVAL_SECONDS);
+      return now - new Date(target.last_checked_at).getTime() >= intervalSeconds * 1000;
     });
 
   if (targets.length === 0) {

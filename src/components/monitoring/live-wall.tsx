@@ -63,7 +63,7 @@ export function LiveWall({ projects }: { projects: LiveWallProject[] }) {
 
   useEffect(() => {
     if (!autoRefresh) return;
-    const interval = window.setInterval(() => router.refresh(), 30000);
+    const interval = window.setInterval(() => router.refresh(), 120000);
     return () => window.clearInterval(interval);
   }, [autoRefresh, router]);
 
