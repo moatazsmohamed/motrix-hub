@@ -185,7 +185,7 @@ async function executeApprovedAction(action: AssistantAction, ownerId: string): 
     case "monitoring.change_config":
     case "modify_monitoring": {
       const projectId = stringParam(params, "projectId");
-      const interval = numberParam(params, "intervalSeconds", 300);
+      const interval = numberParam(params, "intervalSeconds", 3600);
       const timeout = numberParam(params, "timeoutMs", 10000);
       const min = numberParam(params, "expectedStatusMin", 200);
       const max = numberParam(params, "expectedStatusMax", 399);

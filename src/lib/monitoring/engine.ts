@@ -10,7 +10,7 @@ import { assertPublicHttpUrl } from "./url";
 
 // Scheduled runs never check a site more often than this (seconds), whatever its saved interval.
 // Cuts Vercel CPU. Manual refresh (force) ignores it. Override with MONITORING_MIN_INTERVAL_SECONDS.
-const MIN_SCHEDULED_INTERVAL_SECONDS = Math.max(300, Number(process.env.MONITORING_MIN_INTERVAL_SECONDS) || 1800);
+const MIN_SCHEDULED_INTERVAL_SECONDS = Math.max(300, Number(process.env.MONITORING_MIN_INTERVAL_SECONDS) || 3600);
 
 type MonitorTarget = {
   id: string;
