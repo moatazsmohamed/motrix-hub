@@ -46,6 +46,7 @@ const affectTokens = {
   "--aui-ink": "#f4f4f5",
   "--aui-muted": "#8b8b94",
   "--aui-surface": "#12121a",
+  "--aui-overlay": "#12121a",
   "--aui-border": "rgba(255, 255, 255, 0.10)",
   "--aui-subtle": "rgba(255, 255, 255, 0.05)",
   "--aui-blue": "#a78bfa",
