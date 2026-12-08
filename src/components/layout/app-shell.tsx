@@ -1,15 +1,14 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   Archive,
   BarChart3,
   Bell,
   Bot,
-  ChevronDown,
   Code2,
   Command,
   FolderKanban,
@@ -38,7 +37,20 @@ import { cn, initials } from "@/lib/utils";
 import { LanguageToggle, useI18n } from "@/components/providers/locale-provider";
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { Logo } from "@/components/ui/logo";
+import { ProfileMenu } from "@/components/ui/affectui-profile-menu";
 import { buttonStyles } from "@/components/ui/button";
+
+// affectUI components ship their own styles but read their colours from --aui-*,
+// so point those at the hub's dark palette.
+const affectTokens = {
+  "--aui-ink": "#f4f4f5",
+  "--aui-muted": "#8b8b94",
+  "--aui-surface": "#12121a",
+  "--aui-border": "rgba(255, 255, 255, 0.10)",
+  "--aui-subtle": "rgba(255, 255, 255, 0.05)",
+  "--aui-blue": "#a78bfa",
+  "--aui-font": "inherit",
+} as CSSProperties;
 
 type AppShellProps = {
   children: ReactNode;
@@ -105,6 +117,8 @@ const navigation: Array<{ label: string; labelAr: string; items: NavItem[] }> = 
 export function AppShell({ children, user, unreadCount, githubConnected, vercelConnected }: AppShellProps) {
   const { locale, t } = useI18n();
   const pathname = usePathname();
+  const router = useRouter();
+  const signOutForm = useRef<HTMLFormElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -184,25 +198,42 @@ export function AppShell({ children, user, unreadCount, githubConnected, vercelC
           {!collapsed ? t("collapseNavigation") : null}
         </button>
 
-        <div className="relative">
-          <button type="button" onClick={() => setUserMenuOpen((value) => !value)} className={cn("flex w-full items-center rounded-xl border border-transparent p-2 text-start transition hover:border-white/[0.06] hover:bg-white/[0.03]", collapsed ? "justify-center" : "gap-3")} aria-expanded={userMenuOpen} aria-label={t("userMenu")}>
-            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-violet-400/30 to-sky-400/25 text-xs font-semibold text-slate-50">
-              {user.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatarUrl} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
-              ) : initials(user.name || user.email)}
-            </span>
-            {!collapsed ? (
-              <><span className="min-w-0 flex-1"><span className="block truncate text-xs font-medium text-zinc-200">{user.name}</span><span className="mt-1 block truncate text-[10px] text-zinc-600">{user.email}</span></span><ChevronDown className={cn("size-3.5 text-zinc-600 transition", userMenuOpen && "rotate-180")} /></>
+        {!collapsed ? (
+          <div style={affectTokens}>
+            <ProfileMenu
+              name={user.name || user.email}
+              email={user.email}
+              avatar={
+                user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={user.avatarUrl} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
+                ) : undefined
+              }
+              items={[
+                { id: "settings", label: t("settings"), icon: <Settings className="size-3.5" />, onSelect: () => router.push("/dashboard/settings") },
+                { id: "signout", label: t("signOut"), icon: <LogOut className="size-3.5" />, onSelect: () => signOutForm.current?.requestSubmit() },
+              ]}
+            />
+            <form ref={signOutForm} action={signOut} className="hidden" />
+          </div>
+        ) : (
+          <div className="relative">
+            <button type="button" onClick={() => setUserMenuOpen((value) => !value)} className="flex w-full items-center justify-center rounded-xl border border-transparent p-2 transition hover:border-white/[0.06] hover:bg-white/[0.03]" aria-expanded={userMenuOpen} aria-label={t("userMenu")}>
+              <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-violet-400/30 to-sky-400/25 text-xs font-semibold text-slate-50">
+                {user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={user.avatarUrl} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
+                ) : initials(user.name || user.email)}
+              </span>
+            </button>
+            {userMenuOpen ? (
+              <div className="absolute bottom-full start-full mb-2 ms-2 w-56 glass rounded-2xl p-1.5 shadow-2xl">
+                <Link href="/dashboard/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-white/5 hover:text-white"><Settings className="size-3.5" />{t("settings")}</Link>
+                <form action={signOut}><button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-white/5 hover:text-red-200"><LogOut className="size-3.5" />{t("signOut")}</button></form>
+              </div>
             ) : null}
-          </button>
-          {userMenuOpen ? (
-            <div className={cn("absolute bottom-full mb-2 w-56 glass rounded-2xl p-1.5 shadow-2xl", collapsed ? "start-full ms-2" : "start-0")}>
-              <Link href="/dashboard/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-white/5 hover:text-white"><Settings className="size-3.5" />{t("settings")}</Link>
-              <form action={signOut}><button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-white/5 hover:text-red-200"><LogOut className="size-3.5" />{t("signOut")}</button></form>
-            </div>
-          ) : null}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
