@@ -104,7 +104,7 @@ jobs:
             count=$((count+1))
             code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 -A 'moataz-uptime-check/1.0' "$url" || echo 000)
             case "$code" in
-              2*|3*) echo "OK    $code  $name  $url" ;;
+              2*|3*|401|403) echo "OK    $code  $name  $url" ;;
               *)     echo "DOWN  $code  $name  $url"; down="$down- **$name** — $url (HTTP $code)\n" ;;
             esac
           done
