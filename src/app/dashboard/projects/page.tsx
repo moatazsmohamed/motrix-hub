@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Filter, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ProjectStatusFilter } from "@/components/projects/status-filter";
 import { Button, buttonStyles } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/field";
+import { Input } from "@/components/ui/field";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { listProjects } from "@/lib/data/projects";
 import { getTranslator } from "@/lib/i18n/server";
@@ -51,19 +52,20 @@ export default async function ProjectsPage({
         }
       />
 
+      <ProjectStatusFilter
+        label={t("status")}
+        value={status ?? ""}
+        query={query}
+        options={[{ value: "all", label: t("allStatuses") }, ...statuses.map((item) => ({ value: item, label: t(item) }))]}
+      />
+
       <Card className="p-4 sm:p-5">
         <form className="flex flex-col gap-3 sm:flex-row" action="/dashboard/projects">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
             <Input name="q" type="search" defaultValue={query} placeholder={t("searchProjects")} className="ps-10" />
           </div>
-          <div className="relative sm:w-52">
-            <Filter className="pointer-events-none absolute start-3.5 top-1/2 z-10 size-3.5 -translate-y-1/2 text-zinc-600" />
-            <Select name="status" defaultValue={status ?? ""} className="ps-9">
-              <option value="">{t("allStatuses")}</option>
-              {statuses.map((item) => <option key={item} value={item}>{t(item)}</option>)}
-            </Select>
-          </div>
+          {status ? <input type="hidden" name="status" value={status} /> : null}
           <Button type="submit" variant="secondary">{t("search")}</Button>
         </form>
       </Card>
