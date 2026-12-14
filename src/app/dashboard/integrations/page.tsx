@@ -7,6 +7,9 @@ import { getAuthenticatedUser } from "@/lib/auth";
 import { getIntegrations } from "@/lib/data/workspace";
 import { getLocale, getTranslator } from "@/lib/i18n/server";
 import { IntegrationActions } from "@/components/integrations/integration-actions";
+import { CloudflareActions } from "@/components/integrations/cloudflare-actions";
+import { cloudflareConfigured } from "@/lib/integrations/cloudflare";
+import { Cloud } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -37,6 +40,8 @@ export default async function IntegrationsPage({
     (extraRows as Array<{ provider: string; account_login: string | null; last_synced_at: string | null }> | null)?.find((row) => row.provider === provider);
   const github = integrations.find((item) => item.provider === "github");
   const vercel = integrations.find((item) => item.provider === "vercel");
+  const cloudflare = integrations.find((item) => item.provider === "cloudflare");
+  const cloudflareConnected = cloudflare?.status === "connected";
   const githubConfigured = Boolean(process.env.GITHUB_CONNECTOR_UID);
   const vercelConfigured = Boolean(process.env.VERCEL_API_TOKEN && process.env.VERCEL_TEAM_ID);
 
@@ -141,6 +146,39 @@ export default async function IntegrationsPage({
             lastSynced={extraBy("github")?.last_synced_at ? formatDate(extraBy("github")?.last_synced_at ?? null, locale) : null}
             configured={extra.github}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-start gap-4">
+            <div className="flex size-12 items-center justify-center rounded-2xl border border-gold-400/15 bg-gold-400/[0.06] text-gold-300">
+              <Cloud className="size-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle>Cloudflare Pages</CardTitle>
+                <Badge tone={cloudflareConnected ? "emerald" : "zinc"}>
+                  {cloudflareConnected ? <CheckCircle2 className="size-3" /> : <CircleDashed className="size-3" />}
+                  {cloudflareConnected ? t("connected") : t("notConnected")}
+                </Badge>
+              </div>
+              <CardDescription>Import Pages projects and their latest deployment.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="rounded-xl border border-white/[0.06] bg-black/20 p-4">
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="text-zinc-600">Cloudflare</span>
+              <span className="font-mono text-zinc-400">{cloudflare?.account_login ?? "—"}</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3 text-xs">
+              <span className="text-zinc-600">{t("lastSynced")}</span>
+              <span className="text-zinc-400">{formatDate(cloudflare?.last_synced_at ?? null, locale)}</span>
+            </div>
+          </div>
+          <CloudflareActions connected={cloudflareConnected} configured={cloudflareConfigured()} />
         </CardContent>
       </Card>
 

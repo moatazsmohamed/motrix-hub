@@ -2,19 +2,23 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, ExternalLink, Eye, EyeOff, KeyRound, Pencil, Plus, Save, Search, ShieldCheck, Trash2, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Eye, EyeOff, KeyRound, LayoutDashboard, Pencil, Plus, Save, Search, ShieldCheck, Trash2, X } from "lucide-react";
 import { useI18n } from "@/components/providers/locale-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input, Label, Select, Textarea } from "@/components/ui/field";
+import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { deleteVaultEntry, revealVaultEntry, saveVaultEntry, type VaultActionState } from "@/lib/actions/vault";
+import { countDashboards, filterVaultEntries, type VaultScope } from "@/lib/vault/filter";
+import { cn } from "@/lib/utils";
 
 export type VaultListEntry = {
   id: string;
   siteName: string;
+  siteUrl: string | null;
+  hasDashboard: boolean;
   dashboardUrl: string | null;
   username: string;
   hasPassword: boolean;
@@ -27,15 +31,23 @@ type ProjectOption = { id: string; name: string };
 
 const AUTO_HIDE_MS = 15_000;
 
+function hostOf(url: string | null) {
+  if (!url) return "";
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
+
 export function VaultClient({ entries, projects }: { entries: VaultListEntry[]; projects: ProjectOption[] }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
+  const [scope, setScope] = useState<VaultScope>("all");
   const [editing, setEditing] = useState<VaultListEntry | "new" | null>(null);
 
-  const needle = query.trim().toLowerCase();
-  const visible = needle
-    ? entries.filter((entry) => [entry.siteName, entry.dashboardUrl ?? "", entry.username, entry.projectName ?? ""].some((value) => value.toLowerCase().includes(needle)))
-    : entries;
+  const dashboardCount = countDashboards(entries);
+  const visible = filterVaultEntries(entries, { query, scope });
 
   return (
     <>
@@ -63,6 +75,23 @@ export function VaultClient({ entries, projects }: { entries: VaultListEntry[]; 
             className="h-10 w-full rounded-full border border-white/10 bg-white/[0.06] ps-10 pe-4 text-xs text-white outline-none backdrop-blur transition placeholder:text-slate-500 focus:border-sky-300/40 focus:bg-white/[0.09]"
           />
         </div>
+        <div className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1" role="group" aria-label={t("vaultFilterLabel")}>
+          {(["all", "dashboards"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setScope(value)}
+              aria-pressed={scope === value}
+              className={cn(
+                "rounded-full px-3 py-1.5 text-xs transition",
+                scope === value ? "bg-white/10 text-white" : "text-slate-400 hover:text-white",
+              )}
+            >
+              {value === "all" ? t("vaultFilterAll") : t("vaultFilterDashboards")}
+              <span className="ms-1.5 text-[10px] text-slate-500">{value === "all" ? entries.length : dashboardCount}</span>
+            </button>
+          ))}
+        </div>
         <Badge tone="emerald"><ShieldCheck className="size-3" />{t("vaultEncrypted")}</Badge>
         <Badge tone="zinc">{t("vaultEntries", { count: entries.length })}</Badge>
         <p className="text-xs text-slate-500">{t("vaultAutoHide")}</p>
@@ -78,7 +107,9 @@ export function VaultClient({ entries, projects }: { entries: VaultListEntry[]; 
           />
         </Card>
       ) : visible.length === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-500">{t("vaultNoResults")}</p>
+        <p className="py-10 text-center text-sm text-slate-500">
+          {scope === "dashboards" && !query.trim() ? t("vaultNoDashboards") : t("vaultNoResults")}
+        </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((entry) => (
@@ -152,18 +183,15 @@ function EntryCard({ entry, onEdit }: { entry: VaultListEntry; onEdit: () => voi
     });
   }
 
-  let host = "";
-  try { host = entry.dashboardUrl ? new URL(entry.dashboardUrl).host : ""; } catch { host = entry.dashboardUrl ?? ""; }
-
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-base font-semibold text-slate-50">{entry.siteName}</h3>
-          {entry.dashboardUrl ? (
-            <a href={entry.dashboardUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1.5 text-xs text-sky-300 hover:text-sky-200" title={t("vaultOpenDashboard")}>
+          {entry.siteUrl ? (
+            <a href={entry.siteUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1.5 text-xs text-sky-300 hover:text-sky-200" title={t("vaultOpenSite")}>
               <ExternalLink className="size-3 shrink-0" />
-              <span className="truncate" dir="ltr">{host}</span>
+              <span className="truncate" dir="ltr">{hostOf(entry.siteUrl)}</span>
             </a>
           ) : null}
         </div>
@@ -175,8 +203,20 @@ function EntryCard({ entry, onEdit }: { entry: VaultListEntry; onEdit: () => voi
 
       {entry.projectName ? <div><Badge tone="violet">{entry.projectName}</Badge></div> : null}
 
-      {entry.username || entry.hasPassword ? (
-        <div className="space-y-2">
+      {entry.hasDashboard ? (
+        <div className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              <LayoutDashboard className="size-3.5" />
+              {t("vaultDashboard")}
+            </span>
+            {entry.dashboardUrl ? (
+              <a href={entry.dashboardUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-xs text-sky-300 hover:text-sky-200" title={t("vaultOpenDashboard")}>
+                <span className="truncate" dir="ltr">{hostOf(entry.dashboardUrl)}</span>
+                <ExternalLink className="size-3 shrink-0" />
+              </a>
+            ) : null}
+          </div>
           {entry.username ? (
             <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
               <span className="w-16 shrink-0 text-[11px] text-slate-500">{t("vaultUsername")}</span>
@@ -194,9 +234,10 @@ function EntryCard({ entry, onEdit }: { entry: VaultListEntry; onEdit: () => voi
               <CopyButton label={t("vaultCopyPassword")} getValue={async () => (await revealVaultEntry(entry.id))?.password ?? null} />
             </div>
           ) : null}
+          {!entry.username && !entry.hasPassword ? <p className="text-xs text-slate-500">{t("vaultNoCredentials")}</p> : null}
         </div>
       ) : (
-        <p className="text-xs text-slate-500">{t("vaultNoCredentials")}</p>
+        <p className="text-xs text-slate-500">{t("vaultNoDashboard")}</p>
       )}
 
       {error ? <p role="alert" className="text-xs text-red-300">{t("vaultRevealFailed")}</p> : null}
@@ -213,6 +254,7 @@ function EntryDialog({ entry, projects, onClose }: { entry: VaultListEntry | nul
   const [notes, setNotes] = useState("");
   const [loadingNotes, setLoadingNotes] = useState(Boolean(entry));
   const [showPassword, setShowPassword] = useState(false);
+  const [withDashboard, setWithDashboard] = useState(Boolean(entry?.hasDashboard));
 
   useEffect(() => {
     if (!entry) return;
@@ -254,25 +296,51 @@ function EntryDialog({ entry, projects, onClose }: { entry: VaultListEntry | nul
             <Input id="vault-site" name="siteName" required maxLength={160} defaultValue={entry?.siteName ?? ""} />
           </div>
           <div>
-            <Label htmlFor="vault-url">{t("vaultDashboardUrl")}</Label>
-            <Input id="vault-url" name="dashboardUrl" type="url" dir="ltr" placeholder="https://" maxLength={2000} defaultValue={entry?.dashboardUrl ?? ""} />
+            <Label htmlFor="vault-site-url">{t("vaultSiteUrl")}</Label>
+            <Input id="vault-site-url" name="siteUrl" type="url" dir="ltr" placeholder="https://" maxLength={2000} defaultValue={entry?.siteUrl ?? ""} />
+            <FieldHint>{t("vaultSiteUrlHint")}</FieldHint>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="vault-user">{t("vaultUsername")}</Label>
-              <Input id="vault-user" name="username" dir="ltr" maxLength={500} autoComplete="off" defaultValue={entry?.username ?? ""} />
-            </div>
-            <div>
-              <Label htmlFor="vault-pass">{t("vaultPassword")}</Label>
-              <div className="relative">
-                <Input id="vault-pass" name="password" dir="ltr" type={showPassword ? "text" : "password"} maxLength={2000} autoComplete="new-password" placeholder={entry?.hasPassword ? "••••••••" : ""} className="pe-10" />
-                <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? t("vaultHide") : t("vaultShow")} className="absolute end-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:text-white">
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
+
+          <label className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-xs text-zinc-300">
+            <input
+              type="checkbox"
+              name="hasDashboard"
+              value="true"
+              checked={withDashboard}
+              onChange={(event) => setWithDashboard(event.target.checked)}
+              className="size-4 accent-violet-500"
+            />
+            <span>
+              <span className="font-medium text-zinc-200">{t("vaultHasDashboard")}</span>
+              <span className="mt-1 block text-[11px] leading-5 text-slate-500">{t("vaultHasDashboardHint")}</span>
+            </span>
+          </label>
+
+          {withDashboard ? (
+            <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div>
+                <Label htmlFor="vault-url">{t("vaultDashboardUrl")}</Label>
+                <Input id="vault-url" name="dashboardUrl" type="url" dir="ltr" placeholder="https://" maxLength={2000} defaultValue={entry?.hasDashboard ? entry.dashboardUrl ?? "" : ""} />
               </div>
-              {entry?.hasPassword ? <p className="mt-1.5 text-xs text-slate-500">{t("vaultPasswordKeep")}</p> : null}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="vault-user">{t("vaultUsername")}</Label>
+                  <Input id="vault-user" name="username" dir="ltr" maxLength={500} autoComplete="off" defaultValue={entry?.hasDashboard ? entry.username : ""} />
+                </div>
+                <div>
+                  <Label htmlFor="vault-pass">{t("vaultPassword")}</Label>
+                  <div className="relative">
+                    <Input id="vault-pass" name="password" dir="ltr" type={showPassword ? "text" : "password"} maxLength={2000} autoComplete="new-password" placeholder={entry?.hasPassword ? "••••••••" : ""} className="pe-10" />
+                    <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? t("vaultHide") : t("vaultShow")} className="absolute end-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:text-white">
+                      {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
+                  </div>
+                  {entry?.hasPassword ? <p className="mt-1.5 text-xs text-slate-500">{t("vaultPasswordKeep")}</p> : null}
+                </div>
+              </div>
             </div>
-          </div>
+          ) : null}
+
           <div>
             <Label htmlFor="vault-project">{t("vaultLinkedProject")}</Label>
             <Select id="vault-project" name="projectId" defaultValue={entry?.projectId ?? ""}>
