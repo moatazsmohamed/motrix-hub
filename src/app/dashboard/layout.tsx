@@ -21,6 +21,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <AppShell
       githubConnected={integrations.some((item) => item.provider === "github" && item.status === "connected")}
       vercelConnected={integrations.some((item) => item.provider === "vercel" && item.status === "connected")}
+      cloudflareConnected={integrations.some((item) => item.provider === "cloudflare" && item.status === "connected")}
       user={{
         name: profile.display_name ?? user.email?.split("@")[0] ?? "MOTRIX user",
         email: user.email ?? "",

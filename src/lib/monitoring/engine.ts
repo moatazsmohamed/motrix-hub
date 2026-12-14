@@ -8,6 +8,10 @@ type NotificationInsert = Database["public"]["Tables"]["notifications"]["Insert"
 type ActivityInsert = Database["public"]["Tables"]["project_activity"]["Insert"];
 import { assertPublicHttpUrl } from "./url";
 
+// Scheduled runs never check a site more often than this (seconds), whatever its saved interval.
+// Cuts Vercel CPU. Manual refresh (force) ignores it. Override with MONITORING_MIN_INTERVAL_SECONDS.
+const MIN_SCHEDULED_INTERVAL_SECONDS = Math.max(300, Number(process.env.MONITORING_MIN_INTERVAL_SECONDS) || 3600);
+
 type MonitorTarget = {
   id: string;
   owner_id: string;
@@ -37,6 +41,7 @@ type CheckResult = {
 
 export type MonitoringSummary = {
   total: number;
+  skipped: number;
   online: number;
   degraded: number;
   offline: number;
@@ -168,14 +173,38 @@ export async function runMonitoring({
     .filter((target) => {
       if (force) return true;
       if (!target.last_checked_at) return true;
-      return now - new Date(target.last_checked_at).getTime() >= target.settings.monitoring_interval_seconds * 1000;
+      const intervalSeconds = Math.max(target.settings.monitoring_interval_seconds, MIN_SCHEDULED_INTERVAL_SECONDS);
+      return now - new Date(target.last_checked_at).getTime() >= intervalSeconds * 1000;
     });
 
-  if (targets.length === 0) {
-    return { total: 0, online: 0, degraded: 0, offline: 0, errors: 0, durationMs: Date.now() - startedAt };
+  // One page can sit behind several project rows: a renamed project keeps its old row,
+  // a duplicate import creates a second one. Fetching the same URL twice in one run
+  // costs the same CPU as two different sites and tells us nothing new, so each URL is
+  // checked once. The row that was checked most recently wins, which keeps the status
+  // the hub already shows current; the other rows are skipped for this run only, never
+  // deleted and never modified.
+  const targetByUrl = new Map<string, MonitorTarget>();
+  for (const target of targets) {
+    const key = target.production_url.trim().replace(/\/+$/, "").toLowerCase();
+    const current = targetByUrl.get(key);
+    if (!current) {
+      targetByUrl.set(key, target);
+      continue;
+    }
+    const currentAt = current.last_checked_at ? Date.parse(current.last_checked_at) : 0;
+    const candidateAt = target.last_checked_at ? Date.parse(target.last_checked_at) : 0;
+    if (candidateAt > currentAt || (candidateAt === currentAt && target.id < current.id)) {
+      targetByUrl.set(key, target);
+    }
+  }
+  const skipped = targets.length - targetByUrl.size;
+  const uniqueTargets = Array.from(targetByUrl.values());
+
+  if (uniqueTargets.length === 0) {
+    return { total: 0, skipped, online: 0, degraded: 0, offline: 0, errors: 0, durationMs: Date.now() - startedAt };
   }
 
-  const projectIds = targets.map((target) => target.id);
+  const projectIds = uniqueTargets.map((target) => target.id);
   const { data: openIncidents, error: incidentError } = await admin
     .from("incidents")
     .select("id, project_id")
@@ -190,7 +219,7 @@ export async function runMonitoring({
     incidentsByProject.set(incident.project_id, list);
   }
 
-  const results = await mapLimit(targets, 12, checkTarget);
+  const results = await mapLimit(uniqueTargets, 12, checkTarget);
   const newIncidents: IncidentInsert[] = [];
   const notifications: NotificationInsert[] = [];
   const activity: ActivityInsert[] = [];
@@ -300,6 +329,7 @@ export async function runMonitoring({
 
   const summary: MonitoringSummary = {
     total: results.length,
+    skipped,
     online: results.filter((result) => result.status === "online").length,
     degraded: results.filter((result) => result.status === "degraded").length,
     offline: results.filter((result) => result.status === "offline").length,
