@@ -1,0 +1,123 @@
+name: Uptime check
+
+# فحص ليلي لمواقع المشاريع الحية. لو موقع مردّش، بيفتح Issue فيها المواقع اللي وقعت.
+# شغّله يدويًا من Actions -> Uptime check -> Run workflow.
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC = 04:00 القاهرة
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Ping live sites
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          sites=(
+            "12.tafra https://tafrawear.vercel.app"
+            "Tasheela https://tasheela.vercel.app"
+            "admin-wasla https://admin-wasla.vercel.app"
+            "afia-site https://afia-coach-test.mtzm2225.workers.dev"
+            "aleskandrany-storefront https://aleskandrany-store.vercel.app"
+            "aperture-a1 https://aperture-a1-seven.vercel.app"
+            "autocare https://autocare-black-six.vercel.app"
+            "batu-club-portal https://repo-dun-kappa.vercel.app"
+            "batu-talent-hub https://batu-hub.vercel.app"
+            "bayt-maryam https://bayt-mariam-m.vercel.app"
+            "car-showcase https://car-showcase-six.vercel.app"
+            "clinicflow https://clinicflow-three-xi.vercel.app"
+            "compoundos https://compoundos-gray.vercel.app"
+            "computer-explorer https://computer-explorer-mauve.vercel.app"
+            "darna https://darna-one-iota.vercel.app"
+            "decisions-board https://decisions-board-indol.vercel.app"
+            "egypt-journey https://egyptjourney.vercel.app"
+            "ekhtabarni https://ekhtabarni-cloud.vercel.app"
+            "engezny https://engeznyyy.vercel.app"
+            "evently https://evently-mu-sandy.vercel.app"
+            "findit https://findit-vert-nine.vercel.app"
+            "flowza https://flowza-murex.vercel.app"
+            "freshfarm https://freshfarm-two.vercel.app"
+            "halyard https://halyard-eosin.vercel.app"
+            "icpc-hub https://icpc-hub.vercel.app"
+            "khadmaty https://khadmaty-woad.vercel.app"
+            "khazna https://khazna-gamma.vercel.app"
+            "linux-quiz-arabic https://ekhtabarni-mtz.vercel.app"
+            "m3t-z https://m3tz.is-a.dev"
+            "madar https://madar-m.vercel.app"
+            "madar-web https://madar-web-moataz-mohamed.vercel.app"
+            "maryam-dream-world https://maryam-dream-world.vercel.app"
+            "menux https://menux-lake.vercel.app"
+            "moataz-activity-1 https://moataz-activity-1.vercel.app"
+            "moataz-ai https://mtzz-ai-pi.vercel.app"
+            "moataz-assignment-2 https://moataz-assignment-2.vercel.app"
+            "moataz-folio https://moataz.is-a.dev"
+            "moataz-portfolio https://moataz-portfolio-eta.vercel.app"
+            "moataz-portfolio-v3 https://moataz-mohamed.vercel.app"
+            "moatazsmohamed.github.io https://moatazsmohamed.github.io"
+            "moneytrack https://moneytrack-delta-nine.vercel.app"
+            "motrix-admin https://motrix-admin.pages.dev"
+            "motrix-hq https://motrix-hq.vercel.app"
+            "motrix-hub https://motrix-hub.vercel.app"
+            "motrix-wasla https://motrix-team.pages.dev"
+            "motryx https://motryx-moataz-mohamed.vercel.app"
+            "ms-wood-works https://ms-wood-works.vercel.app"
+            "ms-woodworks-accounts https://ms-woodworks-accounts.vercel.app"
+            "ms-woodworks-catalog https://ms-woodworks-catalog.vercel.app"
+            "nawa-studio https://nawa-studio-two.vercel.app"
+            "nexo-game https://nexo.moataz.is-a.dev"
+            "nexora https://nexora-mm.vercel.app"
+            "og-forge https://og-forge-khaki.vercel.app"
+            "pcverse https://pcverse-tau.vercel.app"
+            "portfolio https://portfolio-moataz.vercel.app"
+            "projects-showcase https://projects-showcase-ten.vercel.app"
+            "rahma-noor https://rahma-noor-eight.vercel.app"
+            "rakna-motors https://rakna-motors.vercel.app"
+            "renthub https://renthub-eight-lime.vercel.app"
+            "robo-lab-ar https://robo-lab-ar.vercel.app"
+            "saffron-house https://saffron-house-beige.vercel.app"
+            "sanad https://sanad-academic.vercel.app"
+            "social-intelligence https://social-intelligence-gilt.vercel.app"
+            "sonara https://sonara-mauve.vercel.app"
+            "sportswear-warehouse-manager https://sportswear-warehouse-manager.vercel.app"
+            "taqasim https://taqasim-sigma.vercel.app"
+            "trace https://trace-neon-xi.vercel.app"
+            "voidwear https://voidwear-hazel.vercel.app"
+            "wasla https://waslatech.tech"
+            "webvault https://webvault-app.vercel.app"
+            "zakhraf https://zakhraf-sigma.vercel.app"
+          )
+          down=""
+          count=0
+          for entry in "${sites[@]}"; do
+            name="${entry%% *}"
+            url="${entry#* }"
+            count=$((count+1))
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 -A 'moataz-uptime-check/1.0' "$url" || echo 000)
+            case "$code" in
+              2*|3*|401|403) echo "OK    $code  $name  $url" ;;
+              *)     echo "DOWN  $code  $name  $url"; down="$down- **$name** — $url (HTTP $code)\n" ;;
+            esac
+          done
+          echo "checked $count sites"
+          if [ -n "$down" ]; then
+            {
+              echo "الفحص الليلي لقى مواقع مش رادة:"
+              echo
+              printf "%b" "$down"
+              echo
+              echo "الفحص اتعمل في $(date -u '+%Y-%m-%d %H:%M UTC')."
+            } > /tmp/uptime.md
+            gh issue create --repo "$REPO" --title "Uptime: مواقع واقعة ($(date -u +%Y-%m-%d))" --body-file /tmp/uptime.md
+          else
+            echo "كل المواقع ردت."
+          fi
