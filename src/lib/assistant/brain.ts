@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AssistantAction } from "@/lib/ai/types";
+import { requiresHumanApproval } from "@/lib/ai/policy";
 import type { AssistantBrainContext } from "./context";
 import { getActionDefinition, sanitizeActionParams } from "./scopes";
 import { GeminiBrain } from "./providers/gemini";
@@ -41,7 +42,7 @@ export function parseBrainReply(value: unknown): AssistantBrainReply {
     if (typeof record.type !== "string" || typeof record.description !== "string") return [];
     const definition = getActionDefinition(record.type);
     if (!definition) return [];
-    return [{
+    const action: AssistantAction = {
       type: definition.type,
       description: record.description.slice(0, 500),
       requiresApproval: false,
@@ -51,7 +52,9 @@ export function parseBrainReply(value: unknown): AssistantBrainReply {
           ? record.params as Record<string, unknown>
           : {},
       ),
-    } satisfies AssistantAction];
+    };
+    // Never trust any approval flag returned by a model. The policy is authoritative.
+    return [{ ...action, requiresApproval: requiresHumanApproval(action) }];
   });
 
   return { reply: parsed.data.reply, suggestedActions };

@@ -90,9 +90,12 @@ export function SegmentedControl<T extends string = string>({
   const scroller = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
-  // Latest value without waiting for a render – dragging picks several options in one frame
+  // Sync the last committed value before paint. Event handlers still update
+  // the ref immediately so dragging can select several options in one frame.
   const latest = useRef(current);
-  latest.current = current;
+  useLayoutEffect(() => {
+    latest.current = current;
+  });
   const gliding = useRef(false);
   const glideTimer = useRef(0);
   const placed = useRef<T | undefined>(undefined);
