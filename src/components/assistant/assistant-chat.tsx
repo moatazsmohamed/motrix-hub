@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requestAssistantApproval } from "@/lib/actions/assistant";
 import type { AssistantAction } from "@/lib/ai/types";
+import type { AssistantChatResponse } from "@/lib/assistant/chat-contract";
 import { cn } from "@/lib/utils";
 
 type ChatMessage = {
@@ -61,13 +62,14 @@ export function AssistantChat({ configured, provider }: { configured: boolean; p
           messages: nextMessages.slice(-20).map(({ role, content: messageContent }) => ({ role, content: messageContent })),
         }),
       });
-      const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.error ?? "brain_failed");
+      const result = await response.json() as AssistantChatResponse;
+      if (!result.ok) throw new Error(result.error ?? "brain_failed");
+      if (!response.ok) throw new Error("brain_failed");
       setMessages((current) => [...current, {
         id: crypto.randomUUID(),
         role: "assistant",
         content: result.data.reply,
-        suggestedActions: result.data.suggested_actions ?? [],
+        suggestedActions: result.data.suggestedActions ?? [],
       }]);
     } catch (caught) {
       const code = caught instanceof Error ? caught.message : "brain_failed";

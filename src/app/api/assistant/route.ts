@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { buildAssistantContext } from "@/lib/assistant/context";
 import { BrainNotConfiguredError, getAssistantBrain } from "@/lib/assistant/brain";
 import { isAssistantChatRateLimited } from "@/lib/assistant/rate-limit";
+import { assistantChatSuccess } from "@/lib/assistant/chat-contract";
+import { startAssistantChatTelemetry, type AssistantChatStage } from "@/lib/assistant/telemetry";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,20 +37,27 @@ export async function POST(request: Request) {
   if (rateError) return Response.json({ ok: false, error: "rate_limited" }, { status: 429 });
   if (isAssistantChatRateLimited(requestCount ?? 0)) return Response.json({ ok: false, error: "rate_limited" }, { status: 429 });
 
+  const telemetry = startAssistantChatTelemetry(process.env.ASSISTANT_BRAIN);
+  let stage: AssistantChatStage = "context";
+
   try {
     const context = await buildAssistantContext(user.id);
+    stage = "provider";
     const brain = getAssistantBrain();
     const result = await brain.respond(parsed.data.messages, context);
-    return Response.json({ ok: true, data: result });
+    console.info(JSON.stringify(telemetry("ok", stage, result.suggestedActions)));
+    return Response.json(assistantChatSuccess(result));
   } catch (error) {
     if (error instanceof BrainNotConfiguredError) {
+      console.warn(JSON.stringify(telemetry("setup_needed", stage)));
       return Response.json({ ok: false, error: "setup_needed" }, { status: 503 });
     }
     const message = error instanceof Error ? error.message : "";
     if (message.includes("429") || message.toLowerCase().includes("rate limit")) {
+      console.warn(JSON.stringify(telemetry("brain_rate_limited", stage)));
       return Response.json({ ok: false, error: "brain_rate_limited" }, { status: 429 });
     }
-    console.error("Assistant chat failed");
+    console.error(JSON.stringify(telemetry("brain_failed", stage)));
     return Response.json({ ok: false, error: "brain_failed" }, { status: 502 });
   }
 }

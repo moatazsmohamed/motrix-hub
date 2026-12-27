@@ -33,6 +33,25 @@ npm test
 
 Copy the example environment file, fill in your own Supabase project and API tokens, then run the migrations in `supabase/`. The app is single-tenant: without the configured owner account and 2FA, sign-in will refuse.
 
+## Quality checks and AI evaluation
+
+Pull requests run lint, generated Next.js route type checking, tests and a production build using only the committed lockfile and placeholder build configuration. No live provider credentials, database, deployment, or production actions are used.
+
+Run the same local checks:
+
+```bash
+npm ci
+npm exec --offline -- next typegen
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+The assistant evals use deterministic provider-response fixtures, including Arabic output, the chat response contract, malformed suggestions, allowlisted action parameters and approval-policy enforcement. They require no model API key and do not measure live-model answer quality or accuracy.
+
+Authenticated assistant provider attempts emit structured `assistant.chat` operational events with a request ID, provider label, outcome, stage, latency and suggestion/impactful-action counts. Prompt, answer, context, action values, owner IDs, provider URLs and credentials are excluded. These events are available in the application's runtime logs; they are not sent to a new external analytics service.
+
 ## Notes
 
 This is an internal operations tool, not a product. It is not accepting contributions or issues.
