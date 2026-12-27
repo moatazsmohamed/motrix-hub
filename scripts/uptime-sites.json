@@ -1,0 +1,358 @@
+[
+  {
+    "name": "12.tafra",
+    "url": "https://tafrawear.vercel.app",
+    "active": true
+  },
+  {
+    "name": "Tasheela",
+    "url": "https://tasheela.vercel.app",
+    "active": true
+  },
+  {
+    "name": "admin-wasla",
+    "url": "https://admin-wasla.vercel.app",
+    "active": true
+  },
+  {
+    "name": "afia-site",
+    "url": "https://afia-coach-test.mtzm2225.workers.dev",
+    "active": true
+  },
+  {
+    "name": "aleskandrany-storefront",
+    "url": "https://aleskandrany-store.vercel.app",
+    "active": true
+  },
+  {
+    "name": "aperture-a1",
+    "url": "https://aperture-a1-seven.vercel.app",
+    "active": true
+  },
+  {
+    "name": "autocare",
+    "url": "https://autocare-black-six.vercel.app",
+    "active": true
+  },
+  {
+    "name": "batu-club-portal",
+    "url": "https://repo-dun-kappa.vercel.app",
+    "active": true
+  },
+  {
+    "name": "batu-talent-hub",
+    "url": "https://batu-hub.vercel.app",
+    "active": true
+  },
+  {
+    "name": "bayt-maryam",
+    "url": "https://bayt-mariam-m.vercel.app",
+    "active": true
+  },
+  {
+    "name": "car-showcase",
+    "url": "https://car-showcase-amg.pages.dev",
+    "active": true
+  },
+  {
+    "name": "clinicflow",
+    "url": "https://clinicflow-three-xi.vercel.app",
+    "active": true
+  },
+  {
+    "name": "compoundos",
+    "url": "https://compoundos-gray.vercel.app",
+    "active": true
+  },
+  {
+    "name": "computer-explorer",
+    "url": "https://computer-explorer-2v0.pages.dev",
+    "active": true
+  },
+  {
+    "name": "darna",
+    "url": "https://darna-one-iota.vercel.app",
+    "active": true
+  },
+  {
+    "name": "decisions-board",
+    "url": "https://decisions-board-indol.vercel.app",
+    "active": true
+  },
+  {
+    "name": "egypt-journey",
+    "url": "https://egyptjourney.vercel.app",
+    "active": true
+  },
+  {
+    "name": "ekhtabarni",
+    "url": "https://ekhtabarni-cloud.vercel.app",
+    "active": true
+  },
+  {
+    "name": "engezny",
+    "url": "https://engeznyyy.vercel.app",
+    "active": true
+  },
+  {
+    "name": "evently",
+    "url": "https://evently-mu-sandy.vercel.app",
+    "active": true
+  },
+  {
+    "name": "findit",
+    "url": "https://findit-vert-nine.vercel.app",
+    "active": true
+  },
+  {
+    "name": "flowza",
+    "url": "https://flowza-murex.vercel.app",
+    "active": true
+  },
+  {
+    "name": "freshfarm",
+    "url": "https://freshfarm-two.vercel.app",
+    "active": true
+  },
+  {
+    "name": "halyard",
+    "url": "https://halyard-47j.pages.dev",
+    "active": true
+  },
+  {
+    "name": "icpc-hub",
+    "url": "https://icpc-hub.vercel.app",
+    "active": true
+  },
+  {
+    "name": "khadmaty",
+    "url": "https://khadmaty-woad.vercel.app",
+    "active": true
+  },
+  {
+    "name": "khazna",
+    "url": "https://khazna-5pt.pages.dev",
+    "active": true
+  },
+  {
+    "name": "linux-quiz-arabic",
+    "url": "https://linux-quiz-arabic.pages.dev",
+    "active": true
+  },
+  {
+    "name": "m3t-z",
+    "url": "https://m3tz.is-a.dev",
+    "active": true
+  },
+  {
+    "name": "madar",
+    "url": "https://madar-m.vercel.app",
+    "active": true
+  },
+  {
+    "name": "madar-web",
+    "url": "https://madar-web-moataz-mohamed.vercel.app",
+    "active": true
+  },
+  {
+    "name": "maryam-dream-world",
+    "url": "https://maryam-dream-world.vercel.app",
+    "active": true
+  },
+  {
+    "name": "menux",
+    "url": "https://menux-lake.vercel.app",
+    "active": true
+  },
+  {
+    "name": "moataz-activity-1",
+    "url": "https://moataz-activity-1.vercel.app",
+    "active": true
+  },
+  {
+    "name": "moataz-ai",
+    "url": "https://moataz-ai.pages.dev",
+    "active": true
+  },
+  {
+    "name": "moataz-assignment-2",
+    "url": "https://moataz-assignment-2.vercel.app",
+    "active": true
+  },
+  {
+    "name": "moataz-folio",
+    "url": "https://mo3taz.me",
+    "active": true
+  },
+  {
+    "name": "moataz-portfolio",
+    "url": "https://moataz-portfolio-eta.vercel.app",
+    "active": false,
+    "reason": "Retired portfolio duplicate; current portfolio is monitored as moataz-folio (https://mo3taz.me)."
+  },
+  {
+    "name": "moataz-portfolio-v3",
+    "url": "https://moataz-mohamed.vercel.app",
+    "active": true
+  },
+  {
+    "name": "moatazsmohamed.github.io",
+    "url": "https://moatazsmohamed.github.io",
+    "active": true
+  },
+  {
+    "name": "moneytrack",
+    "url": "https://moneytrack-delta-nine.vercel.app",
+    "active": true
+  },
+  {
+    "name": "motrix-admin",
+    "url": "https://motrix-admin.pages.dev",
+    "active": true
+  },
+  {
+    "name": "motrix-hq",
+    "url": "https://motrix-hq.vercel.app",
+    "active": true
+  },
+  {
+    "name": "motrix-hub",
+    "url": "https://motrix-hub.vercel.app",
+    "active": true
+  },
+  {
+    "name": "motrix-wasla",
+    "url": "https://motrix-team.pages.dev",
+    "active": true
+  },
+  {
+    "name": "motryx",
+    "url": "https://motryx-moataz-mohamed.vercel.app",
+    "active": true
+  },
+  {
+    "name": "ms-wood-works",
+    "url": "https://ms-wood-works.vercel.app",
+    "active": true
+  },
+  {
+    "name": "ms-woodworks-accounts",
+    "url": "https://ms-woodworks-accounts.vercel.app",
+    "active": true
+  },
+  {
+    "name": "ms-woodworks-catalog",
+    "url": "https://ms-woodworks-catalog.vercel.app",
+    "active": true
+  },
+  {
+    "name": "nawa-studio",
+    "url": "https://nawa-studio.pages.dev",
+    "active": true
+  },
+  {
+    "name": "nexo-game",
+    "url": "https://nexo.moataz.is-a.dev",
+    "active": true
+  },
+  {
+    "name": "nexora",
+    "url": "https://nexora-mm.vercel.app",
+    "active": true
+  },
+  {
+    "name": "og-forge",
+    "url": "https://og-forge-khaki.vercel.app",
+    "active": true
+  },
+  {
+    "name": "pcverse",
+    "url": "https://pcverse.pages.dev",
+    "active": true
+  },
+  {
+    "name": "portfolio",
+    "url": "https://portfolio-moataz.vercel.app",
+    "active": true
+  },
+  {
+    "name": "projects-showcase",
+    "url": "https://projects-showcase-ten.vercel.app",
+    "active": true
+  },
+  {
+    "name": "rahma-noor",
+    "url": "https://rahma-noor-eight.vercel.app",
+    "active": true
+  },
+  {
+    "name": "rakna-motors",
+    "url": "https://rakna-motors.vercel.app",
+    "active": true
+  },
+  {
+    "name": "renthub",
+    "url": "https://renthub-eight-lime.vercel.app",
+    "active": true
+  },
+  {
+    "name": "robo-lab-ar",
+    "url": "https://robo-lab-ar.vercel.app",
+    "active": true
+  },
+  {
+    "name": "saffron-house",
+    "url": "https://saffron-house-beige.vercel.app",
+    "active": true
+  },
+  {
+    "name": "sanad",
+    "url": "https://sanad-academic.vercel.app",
+    "active": true
+  },
+  {
+    "name": "social-intelligence",
+    "url": "https://social-intelligence-gilt.vercel.app",
+    "active": true
+  },
+  {
+    "name": "sonara",
+    "url": "https://sonara-mauve.vercel.app",
+    "active": true
+  },
+  {
+    "name": "sportswear-warehouse-manager",
+    "url": "https://sportswear-warehouse-manager.vercel.app",
+    "active": true
+  },
+  {
+    "name": "taqasim",
+    "url": "https://taqasim.pages.dev",
+    "active": true
+  },
+  {
+    "name": "trace",
+    "url": "https://trace-neon-xi.vercel.app",
+    "active": true
+  },
+  {
+    "name": "voidwear",
+    "url": "https://voidwear-hazel.vercel.app",
+    "active": true
+  },
+  {
+    "name": "wasla",
+    "url": "https://waslatech.tech",
+    "active": true
+  },
+  {
+    "name": "webvault",
+    "url": "https://webvault-app.vercel.app",
+    "active": true
+  },
+  {
+    "name": "zakhraf",
+    "url": "https://zakhraf.pages.dev",
+    "active": true
+  }
+]
