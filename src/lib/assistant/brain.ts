@@ -14,6 +14,7 @@ export type AssistantChatMessage = {
 export type AssistantBrainReply = {
   reply: string;
   suggestedActions: AssistantAction[];
+  citationIds?: string[];
 };
 
 export interface AssistantBrain {
@@ -30,6 +31,7 @@ export class BrainNotConfiguredError extends Error {
 const replySchema = z.object({
   reply: z.string().min(1).max(12000),
   suggested_actions: z.array(z.unknown()).optional(),
+  citations: z.array(z.unknown()).optional(),
 });
 
 export function parseBrainReply(value: unknown): AssistantBrainReply {
@@ -57,7 +59,10 @@ export function parseBrainReply(value: unknown): AssistantBrainReply {
     return [{ ...action, requiresApproval: requiresHumanApproval(action) }];
   });
 
-  return { reply: parsed.data.reply, suggestedActions };
+  const citationIds = [...new Set((parsed.data.citations ?? []).filter((id): id is string =>
+    typeof id === "string" && /^(S0|P[1-6])$/.test(id),
+  ))].slice(0, 8);
+  return { reply: parsed.data.reply, suggestedActions, ...(citationIds.length ? { citationIds } : {}) };
 }
 
 export function getAssistantBrain(): AssistantBrain {

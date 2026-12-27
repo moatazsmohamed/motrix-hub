@@ -35,3 +35,15 @@ test("assistant telemetry uses fixed provider labels and error outcomes", () => 
   assert.equal(startAssistantChatTelemetry(undefined, () => 0)("setup_needed", "provider").provider, "gemini");
   assert.equal(startAssistantChatTelemetry(" External ", () => 0)("brain_rate_limited", "provider").provider, "external");
 });
+
+test("retrieval and provider stage measurements are numeric only", () => {
+  const emit = startAssistantChatTelemetry("gemini", () => 0);
+  const event = emit("ok", "provider", [], {
+    retrievalMs: 45.6, providerMs: 310, searchedProjects: 80, matchedProjects: 6, contextChars: 2200, validCitations: 2,
+  });
+  assert.equal(event.retrievalMs, 46);
+  assert.equal(event.providerMs, 310);
+  assert.equal(event.contextChars, 2200);
+  assert.equal(event.validCitations, 2);
+  assert.equal(event.searchedProjects, 80);
+});

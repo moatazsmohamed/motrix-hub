@@ -1,3 +1,28 @@
+<!-- project-profile-20261227 -->
+<div align="center">
+  <img src="public/og-image.png" alt="MOTRIX HUB · موتريكس هاب — existing project brand asset" width="760" />
+  <h1>MOTRIX HUB · موتريكس هاب</h1>
+  <p><strong>One private command center for a growing digital project portfolio.</strong></p>
+  <p dir="rtl">كل مشاريعك الرقمية وعملياتها في مكان واحد.</p>
+  <p><a href="https://motrix-hub.vercel.app/">Configured project homepage</a> · <a href="#project-at-a-glance">Project at a glance</a></p>
+</div>
+
+## Project at a glance
+
+- Project inventory and deployment history across connected hosting and source-control integrations.
+- Live Wall, website health checks, and incident history.
+- Metadata-focused AI assistant with a human approval queue for impactful actions.
+
+| | |
+| --- | --- |
+| **Stack** | Next.js · TypeScript · Supabase/PostgreSQL · Tailwind CSS |
+| **Visual identity** | Glass Aurora — midnight navy `#0B1020`, violet `#6D28D9`, sky `#0EA5E9`; bilingual RTL/LTR. |
+| **Project status** | Internal single-owner operations tool; sign-in required. Repository profile is a technical overview, not a public service. |
+
+---
+
+## Original project documentation
+
 # MOTRIX HUB — Digital Operations Center
 
 A private command center that keeps every project I run in one place: what is deployed where, what is up, what broke, and which accounts and dashboards it lives on. Built for one operator — me — and used daily.

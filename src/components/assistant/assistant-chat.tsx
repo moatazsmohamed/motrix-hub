@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { Bot, BrainCircuit, Check, Database, LoaderCircle, Send, ShieldCheck, Sparkles, Wrench } from "lucide-react";
 import { useI18n } from "@/components/providers/locale-provider";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requestAssistantApproval } from "@/lib/actions/assistant";
 import type { AssistantAction } from "@/lib/ai/types";
+import type { AssistantCitation } from "@/lib/assistant/retrieval";
 import type { AssistantChatResponse } from "@/lib/assistant/chat-contract";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +18,7 @@ type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   suggestedActions?: AssistantAction[];
+  citations?: AssistantCitation[];
 };
 
 const pipeline = [
@@ -70,6 +73,7 @@ export function AssistantChat({ configured, provider }: { configured: boolean; p
         role: "assistant",
         content: result.data.reply,
         suggestedActions: result.data.suggestedActions ?? [],
+        citations: result.data.citations ?? [],
       }]);
     } catch (caught) {
       const code = caught instanceof Error ? caught.message : "brain_failed";
@@ -137,6 +141,7 @@ export function AssistantChat({ configured, provider }: { configured: boolean; p
                 <div key={message.id} className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}>
                   <div className={cn("max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7", message.role === "user" ? "bg-violet-500/15 text-violet-50" : "border border-white/[0.07] bg-white/[0.025] text-zinc-300")}>
                     <p dir="auto" className="whitespace-pre-wrap">{message.content}</p>
+                    {message.citations?.length ? <div className="mt-3 border-t border-white/[0.07] pt-2"><p className="text-[11px] text-zinc-400">{ar ? "المصادر المذكورة" : "Cited sources"}</p><ul className="mt-1 flex flex-wrap gap-2">{message.citations.map((citation) => <li key={citation.id}><Link href={citation.href} className="rounded-md border border-violet-400/20 px-2 py-1 text-xs text-violet-200 hover:underline">{citation.label}</Link></li>)}</ul></div> : null}
                     {message.suggestedActions?.length ? <div className="mt-4 space-y-2">{message.suggestedActions.map((action, index) => {
                       const key = `${message.id}:${action.type}:${JSON.stringify(action.params ?? {})}`;
                       const requested = requestedActions.has(key);

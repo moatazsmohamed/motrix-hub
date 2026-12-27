@@ -261,3 +261,44 @@ export async function getAssistantDuplicates(ownerId: string) {
   assertNoError(error);
   return findDuplicateCandidates(data ?? []);
 }
+
+/** AI retrieval data path: owner filter and explicit metadata projection, no
+ * description, repository URLs, environment values, integration credentials,
+ * commit messages or raw failure logs. */
+export async function listAssistantGroundingProjects(ownerId: string, limit: number) {
+  const admin = createAdminClient();
+  const { data, error, count } = await admin.from("projects")
+    .select("id, name, slug, status, framework, health_status, response_time_ms, last_checked_at, last_deployed_at", { count: "exact" })
+    .eq("owner_id", ownerId).neq("status", "archived")
+    .order("updated_at", { ascending: false }).order("id", { ascending: true })
+    .limit(Math.min(500, Math.max(1, limit)));
+  assertNoError(error);
+  return { items: data ?? [], total: count ?? 0 };
+}
+
+export async function listAssistantGroundingDeployments(ownerId: string, projectIds: string[]) {
+  const admin = createAdminClient();
+  let query = admin.from("deployments")
+    .select("id, project_id, state, target, build_time_ms, created_at, deployed_at, projects!inner(id)")
+    .eq("projects.owner_id", ownerId);
+  if (projectIds.length) query = query.in("project_id", projectIds);
+  const { data, error } = await query.order("created_at", { ascending: false }).limit(10);
+  assertNoError(error);
+  return data ?? [];
+}
+
+export async function getAssistantGroundingIntegrations(ownerId: string) {
+  const admin = createAdminClient();
+  const [{ data: integrations, error }, { data: projects, error: projectError }] = await Promise.all([
+    admin.from("integrations").select("provider, status, last_synced_at").eq("owner_id", ownerId).limit(10),
+    admin.from("projects").select("github_repo_id, vercel_project_id").eq("owner_id", ownerId),
+  ]);
+  assertNoError(error);
+  assertNoError(projectError);
+  const rows = projects ?? [];
+  return (integrations ?? []).map((integration) => ({
+    ...integration,
+    linkedCount: integration.provider === "github" ? rows.filter((row) => row.github_repo_id).length
+      : integration.provider === "vercel" ? rows.filter((row) => row.vercel_project_id).length : null,
+  }));
+}

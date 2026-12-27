@@ -1,0 +1,19 @@
+# Assistant grounding and offline evaluation
+
+The built-in assistant previously sent a fixed recent-project slice and raw operational text. The new chat-only context path searches up to 500 latest non-archived owner-scoped project records locally, then selects at most six sources using normalized Arabic/English names/slugs and lexical status/framework terms. It does not create embeddings, call a search service, crawl repositories, or introduce a new provider. It is not semantic model retrieval. No persistent vector index or external data store is created.
+
+- Query is the latest user message (known credential shapes scrubbed). Arabic normalization handles diacritics and common alef/ya variants. Name matches outrank generic health/framework status requests. Duplicate candidates use exact normalized names and are only indications, not proof.
+- Source records contain only validated project ID, sanitized label, known status/framework/health, bounded numeric response time and parsed timestamps. No project descriptions, URLs, code, deployment commit messages, environment values, provider account names, integration scopes, raw errors or arbitrary activity text are included in provider context. Deployment records are scoped to the retrieved projects and restricted to IDs/status/target/duration/timestamps. Workspace counts and provider status/count metadata remain. Project labels themselves are untrusted; known secret-like formats are rejected/redacted, not an exhaustive DLP guarantee. The existing explicitly configured brain is still used. Do not enter secrets in the chat; no new external destination is introduced.
+- A bounded inventory may be incomplete. The prompt carries counts and truncation flag, with instructions to say when evidence is absent. No claim of exhaustive project search, definitive duplicate detection, or live health is made. Project timestamps represent stored metadata, not a new probe.
+- The provider may optionally reply with `citations: ["S0","P1"]`. S0 refers to workspace summary, P1–P6 to retrieved project records. The server accepts only IDs present in the current source set, deduplicates and constructs internal links itself. The UI presents only cited sources. Citation validity does not independently verify the factual text of a model's reply.
+- Approval policy and action parameter sanitization remain the authoritative execution boundary; retrieval cannot execute actions. External brain contract backwards compatible at the reply boundary: citations are optional; its context is intentionally narrowed to sanitized metadata.
+
+## Offline evaluation
+
+Run `npm test` (includes `tests/assistant-retrieval.test.ts`). The synthetic fixture dataset includes Arabic/English named queries, statuses, framework queries, one target beyond the previous 20-row slice, ambiguous naming, no-match abstention, credential-looking metadata, and malicious/hallucinated citation IDs.
+
+Measured retrieval metrics: recall@3 (mean fraction of expected source records in first three); MRR@3 (mean reciprocal rank of first expected source); no-match abstention (fraction of negative queries returning no project). CI asserts recall@3 >= 0.95, MRR@3 >= 0.90 and abstention = 1 for the synthetic fixture. These are offline fixture metrics, **not** live LLM factual-accuracy, generalization, billing, or end-to-end production performance benchmarks.
+
+## Observability
+
+`assistant.chat` adds retrievalMs, providerMs, searchedProjects, matchedProjects, contextChars and validCitations. They are numeric fields only; no prompts, replies, raw errors, owner IDs, source names/IDs or credentials are logged. Context characters approximate payload size, **not token count or monetary cost**. Measure actual provider usage/cost separately if approved. No live provider calls, live account access or deployment are required by CI.
